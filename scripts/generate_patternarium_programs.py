@@ -1,4 +1,4 @@
-"""πClideaN 1.4.1 : programmes d'usine = INIT + les 150 kits Patternarium BEST de πToniC, même ordre, mêmes noms.
+"""πClideaN 1.4.1 (règles d'import 1.4.2 : vélocité 64, swing, FILL, triolets) : programmes d'usine = INIT + les 150 kits Patternarium BEST de πToniC, même ordre, mêmes noms.
 
 Chaque programme part de l'état INIT et reçoit le motif A+B (choix 12 : jusqu'à 32 pas) de la source
 .mtpreset, importé exactement comme le bouton IMPORT .MTPRESET (lignes 1-8 ; lignes 9-16 = INIT).

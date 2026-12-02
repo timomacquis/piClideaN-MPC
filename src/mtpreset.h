@@ -9,8 +9,10 @@
  * Sequences (πClideaN): the twelve Patterns a-l (Length, Triggers, Accents of
  * eight rows), StepRate, Mutes and the current Pattern, read like the FM-1
  * importer (tests/mt-preset.mjs of f-ToniC): only the active Length counts,
- * shorter rows are rests, whitespace inside a row is ignored. Fills, Chained,
- * Swing, FillRate and Tempo are syntax-checked, then ignored.
+ * shorter rows are rests, whitespace inside a row is ignored. 1.4.2 (rules of
+ * πToresQ) : Fills (only where a trigger is set), Swing, FillRate and the
+ * triplet StepRates 1/8T and 1/16T are read too. Chained and Tempo are
+ * syntax-checked, then ignored (the host gives the tempo).
  *
  * Bounded data-only parser, no evaluation: 1 MiB, 20000 tokens, depth 16,
  * 10000 values, 128 fields per group. mt_load*() open and allocate, so they
@@ -60,8 +62,8 @@ typedef struct {int at,len;} MTToken;
 typedef struct {
  const char *text;MTToken *tok;int count,i,nodes;
  int field[8][MT_SOUND_FIELDS],output[8],sound[8]; /* token index + 1, 0 = absent */
- int pattern[MT_PATTERNS],length[MT_PATTERNS],row[MT_PATTERNS][8],trig[MT_PATTERNS][8],acc[MT_PATTERNS][8];
- int steprate,active,mutes; /* scalars; mutes = index of its '{' + 1 */
+ int pattern[MT_PATTERNS],length[MT_PATTERNS],row[MT_PATTERNS][8],trig[MT_PATTERNS][8],acc[MT_PATTERNS][8],fill[MT_PATTERNS][8];
+ int steprate,active,mutes,swing,fillrate; /* scalars; mutes = index of its '{' + 1 */
  char message[MT_MESSAGE];
 } MTParser;
 
@@ -126,6 +128,8 @@ static int mt_value(MTParser *p,int depth,int role,int sound){
     else if(mt_named(p,key,"Patterns")&&group)child=MT_PATTERN_LIST;
     else if(mt_named(p,key,"Mutes")&&group)p->mutes=p->i+1;
     else if(mt_named(p,key,"StepRate")&&!group)p->steprate=p->i+1;
+    else if(mt_named(p,key,"Swing")&&!group)p->swing=p->i+1;
+    else if(mt_named(p,key,"FillRate")&&!group)p->fillrate=p->i+1;
     else if(mt_named(p,key,"Pattern")&&!group)p->active=p->i+1;
    }
    else if(role==MT_PATCHES&&digit>=0&&group){child=MT_SOUND;child_sound=digit;p->sound[digit]=1;}
@@ -141,6 +145,7 @@ static int mt_value(MTParser *p,int depth,int role,int sound){
    else if(role==MT_ROW&&!group){
     if(mt_named(p,key,"Triggers"))p->trig[sound/8][sound%8]=p->i+1;
     else if(mt_named(p,key,"Accents"))p->acc[sound/8][sound%8]=p->i+1;
+    else if(mt_named(p,key,"Fills"))p->fill[sound/8][sound%8]=p->i+1;
    }
    if(!mt_value(p,depth+1,child,child_sound))return 0;
   }
@@ -257,16 +262,20 @@ static int mt_load(const char *path,MTKit *kit){size_t n;char *text=mt_read(path
 
 /* ---- Sequences ---- */
 #define MT_CHOICES 23 /* 0-11: one pattern A-L; 12-22: A+B ... K+L end to end */
-typedef struct {int steps,valid;uint32_t trig[8],acc[8];} MTPattern;
+typedef struct {int steps,valid;uint32_t trig[8],acc[8],fill[8];} MTPattern;
 typedef struct {
  MTPattern pattern[MT_PATTERNS];
- int division;          /* StepRate 1/32 1/16 1/8 1/4 1/2 -> 0..4 (default 1/16) */
+ int division;          /* StepRate 1/32 1/16 1/8 -> πClideaN DIVISION 0..2 (default 1/16) */
+ int triplet;           /* 1/8T, 1/16T : DIVISION 1/8 or 1/16 x 2/3 */
+ int swing,fill_rate;   /* Swing in tenths of % (0-1000), FillRate in hundredths (200-800) */
  int active;            /* current Pattern a-l -> 0..11 (default a) */
  int usable;            /* number of valid patterns */
  unsigned mutes;        /* bit v = row v+1 muted (all Off unless 8 Off/On values) */
  char message[MT_MESSAGE];
 } MTSequence;
-static const char *const mt_rates[5]={"1/32","1/16","1/8","1/4","1/2"};
+static const char *const mt_rates[7]={"1/32","1/16","1/8","1/4","1/2","1/16T","1/8T"};
+/* Number with an optional "%" or "x" suffix (Swing 20%, FillRate 2.5x), as πToresQ. */
+static int mt_number_unit(const char *s,int n,double *out){if(n>1&&(s[n-1]=='%'||s[n-1]=='x'))n--;return mt_number(s,n,out);}
 /* '#' = set, '-' = rest, whitespace ignored; cells past Length are checked, then ignored. */
 static int mt_row_bits(const MTParser *p,int t,int steps,uint32_t *bits){
  *bits=0;if(!t)return 1;int n;const char *s=mt_content(p,t-1,&n);
@@ -274,8 +283,10 @@ static int mt_row_bits(const MTParser *p,int t,int steps,uint32_t *bits){
  return 1;
 }
 static int mt_sequence(MTParser *p,MTSequence *q){
- memset(q,0,sizeof *q);q->division=1;int n;const char *s;
- if(p->steprate){s=mt_content(p,p->steprate-1,&n);int o=mt_option(s,n,mt_rates,5);if(o<0)return mt_fail(p,"Unknown StepRate");q->division=o;}
+ memset(q,0,sizeof *q);q->division=1;q->fill_rate=200;int n;const char *s;double x;
+ if(p->steprate){s=mt_content(p,p->steprate-1,&n);int o=mt_option(s,n,mt_rates,7);if(o<0)return mt_fail(p,"Unknown StepRate");q->division=o<5?o:o-4;q->triplet=o>=5;}
+ if(p->swing){s=mt_content(p,p->swing-1,&n);if(!mt_number_unit(s,n,&x)||isnan(x))return mt_fail(p,"Invalid Swing");x=x<0?0:x>100?100:x;q->swing=(int)lround(x*10);}
+ if(p->fillrate){s=mt_content(p,p->fillrate-1,&n);if(!mt_number_unit(s,n,&x)||isnan(x))return mt_fail(p,"Invalid FillRate");x=x<2?2:x>8?8:x;q->fill_rate=(int)lround(x*100);}
  if(p->active){s=mt_content(p,p->active-1,&n);if(n==1&&((s[0]>='a'&&s[0]<='l')||(s[0]>='A'&&s[0]<='L')))q->active=(s[0]|32)-'a';}
  if(p->mutes){unsigned mask=0;int count=0,ok=1;
   for(int i=p->mutes;i<p->count&&!mt_is(p,i,"}");i++){if(mt_is(p,i,","))continue;if(mt_is_punct(p,i)||count==8){ok=0;break;}s=mt_content(p,i,&n);int o=mt_option(s,n,mt_offon,2);if(o<0){ok=0;break;}mask|=(unsigned)o<<count++;}
@@ -283,7 +294,7 @@ static int mt_sequence(MTParser *p,MTSequence *q){
  for(int k=0;k<MT_PATTERNS;k++){MTPattern *m=&q->pattern[k];double length;
   if(!p->pattern[k]||!p->length[k])continue;
   s=mt_content(p,p->length[k]-1,&n);if(!mt_number(s,n,&length)||length!=floor(length)||length<1||length>32)continue;
-  int ok=1;for(int r=0;r<8&&ok;r++)ok=p->row[k][r]&&mt_row_bits(p,p->trig[k][r],(int)length,&m->trig[r])&&mt_row_bits(p,p->acc[k][r],(int)length,&m->acc[r]);
+  int ok=1;for(int r=0;r<8&&ok;r++){ok=p->row[k][r]&&mt_row_bits(p,p->trig[k][r],(int)length,&m->trig[r])&&mt_row_bits(p,p->acc[k][r],(int)length,&m->acc[r])&&mt_row_bits(p,p->fill[k][r],(int)length,&m->fill[r]);}
   if(ok){m->steps=(int)length;m->valid=1;q->usable++;}else memset(m,0,sizeof *m);
  }
  if(!q->usable)return mt_fail(p,"No usable pattern");
@@ -296,7 +307,7 @@ static int mt_choice(const MTSequence *q,int choice,MTPattern *out){
  const MTPattern *a=&q->pattern[choice-12],*b=&q->pattern[choice-11];
  if(!a->valid||!b->valid||a->steps+b->steps>32)return 0;
  out->steps=a->steps+b->steps;out->valid=1;
- for(int r=0;r<8;r++){out->trig[r]=a->trig[r]|b->trig[r]<<a->steps;out->acc[r]=a->acc[r]|b->acc[r]<<a->steps;}
+ for(int r=0;r<8;r++){out->trig[r]=a->trig[r]|b->trig[r]<<a->steps;out->acc[r]=a->acc[r]|b->acc[r]<<a->steps;out->fill[r]=a->fill[r]|b->fill[r]<<a->steps;}
  return 1;
 }
 static int mt_parse_sequence(const char *text,size_t n,MTSequence *q){

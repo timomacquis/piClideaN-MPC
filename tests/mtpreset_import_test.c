@@ -42,24 +42,24 @@ int main(void){
  /* The good file opens the pattern window on the file's current pattern (B). */
  put(e,"name2",1);wait_read(e,2,"Choose a pattern — Groove (120)");assert(e->mti_choice==1);
  text(e,"line_scope",b);assert(!strcmp(b,"A 16  B 16  C 24  D 16  E 16  F 16  G 16  H 16  I 16  J 16  K 16  L 16"));
- text(e,"step_scope",b);assert(!strcmp(b,"B — 16 steps — 1/8 — lines 1-8"));
+ text(e,"step_scope",b);assert(!strcmp(b,"B — 16 steps — 1/8 — swing 10.0% — fill 2.00x"));
  put(e,"port_label",13);text(e,"step_scope",b);assert(!strcmp(b,"B+C — 40 steps: more than 32, not available"));
  Lane before[16];memcpy(before,e->lane,sizeof before);put(e,"name15",1);assert(e->mti_dialog==2&&!memcmp(before,e->lane,sizeof before));
  text(e,"step_label",b);assert(!strcmp(b,"This pattern cannot be imported"));
  /* A+B: 32 steps on lines 1-8. */
- put(e,"port_label",12);text(e,"step_scope",b);assert(!strcmp(b,"A+B — 32 steps — 1/8 — lines 1-8"));
+ put(e,"port_label",12);text(e,"step_scope",b);assert(!strcmp(b,"A+B — 32 steps — 1/8 — swing 10.0% — fill 2.00x"));
  put(e,"name15",1);assert(e->mti_dialog==0);text(e,"step_label",b);assert(!strcmp(b,"Imported: Groove (120) — A+B, 32 steps"));
  MTPattern m;assert(mt_choice(&want,12,&m)&&m.steps==32);
  for(int i=0;i<8;i++){Lane *l=&e->lane[i];
-  assert(l->f[0]==32&&l->f[1]==0&&l->f[2]==0&&l->f[3]==2&&l->f[4]==100&&l->f[5]==0&&l->f[6]==100&&l->f[12]==(i==1)&&l->f[13]==0&&note(e,i)==notes[i]);
+  assert(l->f[0]==32&&l->f[1]==0&&l->f[2]==0&&l->f[3]==2&&l->f[4]==64&&l->triplet==0&&l->swing==100&&l->fill_rate==200&&l->fill==0&&l->f[5]==0&&l->f[6]==100&&l->f[12]==(i==1)&&l->f[13]==0&&note(e,i)==notes[i]);
   for(int k=0;k<32;k++){int hit=(m.trig[i]>>k)&1,acc=(m.acc[i]>>k)&1;assert(l->values[k][0]==hit);assert(l->values[k][1]==(hit&&acc?127:-1));for(int f=2;f<5;f++)assert(l->values[k][f]==-1);}
   assert(!(e->variation_ready&(1u<<i))&&e->head[i]==-1);}
  assert(e->lane[0].hold==1&&e->lane[0].f[7]==70);
  assert(!memcmp(keep,&e->lane[8],sizeof keep)&&e->variation_ready==0);
  /* Bits: line 1 pattern A = hits on steps 1, 9; pattern B (shifted by 16) = steps 18, 26; accents on 1 and 18. */
  assert(m.trig[0]==(0x0101u|0x0202u<<16)&&m.acc[0]==(1u|2u<<16));
- /* What the scheduler reads for each step (span: effective_hit, mod_step_values): hits and velocities 100 / 127. */
- for(int i=0;i<8;i++)for(int k=0;k<32;k++){int hit=(m.trig[i]>>k)&1,acc=(m.acc[i]>>k)&1,mv[6];assert(effective_hit(&e->lane[i],k)==hit);mod_step_values(e,i,k,k,0,120,mv);assert(mv[0]==(hit&&acc?127:100)&&mv[1]==100&&mv[4]==1);}
+ /* What the scheduler reads for each step (span: effective_hit, mod_step_values): hits and velocities 64 / 127 (MicroTonic, 1.4.2). */
+ for(int i=0;i<8;i++)for(int k=0;k<32;k++){int hit=(m.trig[i]>>k)&1,acc=(m.acc[i]>>k)&1,mv[6];assert(effective_hit(&e->lane[i],k)==hit);mod_step_values(e,i,k,k,0,120,mv);assert(mv[0]==(hit&&acc?127:64)&&mv[1]==100&&mv[4]==1);}
  /* Saved state, reopened: same lines. */
  char *state=malloc(32768),*again=malloc(32768);assert(get_param(e,"state",state,32768)>0);Engine *t=fresh();set_param(t,"state",state);assert(t->state_valid);
  for(int i=0;i<16;i++){assert(!memcmp(t->lane[i].f,e->lane[i].f,sizeof e->lane[i].f));assert(!memcmp(t->lane[i].values,e->lane[i].values,sizeof e->lane[i].values));}
@@ -73,6 +73,6 @@ int main(void){
  /* Teardown with a read in flight. */
  put(e,"name8",1);mti_nav(e,dir);wait_listing(e,dir,3);put(e,"name2",1);mti_stop(e);done(e);
  unlink(good);unlink(bad);unlink(wav);unlink(slow);rmdir(sub);rmdir(dir);
- puts("PASS .mtpreset import: files window (.mtpreset only, folders, UP, CLOSE), broken file kept open, A-L and pairs up to 32 steps, refusal above 32, lines 1-8 replaced (steps, hits, accents 127, division, mutes) and 9-16 kept, note/GATE/HOLD kept, scheduler hits and velocities 100/127, state round-trip, notifications, teardown");
+ puts("PASS .mtpreset import: files window (.mtpreset only, folders, UP, CLOSE), broken file kept open, A-L and pairs up to 32 steps, refusal above 32, lines 1-8 replaced (steps, hits, accents 127, division, mutes) and 9-16 kept, note/GATE/HOLD kept, scheduler hits and velocities 64/127, state round-trip, notifications, teardown");
  return 0;
 }

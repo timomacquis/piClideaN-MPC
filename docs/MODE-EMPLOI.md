@@ -58,7 +58,9 @@ La rangée STEPS construit le motif :
 
 **ROTATE** déplace le motif généré autour de son cycle.
 
-**DIVISION** donne la durée de chaque pas : 1/32, 1/16, 1/8, 1/4 ou 1/2 note.
+**DIVISION** donne la durée de chaque pas : 1/32, 1/16T, 1/16, 1/8T, 1/8, 1/4 ou 1/2 note (T = triolet, depuis 1.4.2 : la Q-Link DIVISION parcourt les sept valeurs).
+
+**Import MicroTonic (CONFIG → IMPORT .MTPRESET)** : depuis 1.4.2, le motif importé joue comme dans Microtonic — vélocité 64 (127 sur les accents), **swing** et **roulements FILL** du fichier (⌈FILL RATE⌉ coups par pas, de plus en plus faibles), et les fichiers en triolets (1/8T, 1/16T) sont acceptés. Swing, FILL RATE et pas FILL sont gardés avec le projet ; ils ne se règlent pas encore à la main.
 
 Essaie des longueurs et divisions différentes entre les lignes pour entendre leurs cycles se croiser et se décaler.
 

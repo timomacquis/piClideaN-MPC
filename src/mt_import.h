@@ -7,8 +7,8 @@
  *
  * Choix : un motif A-L, ou deux motifs consécutifs bout à bout (A+B ... K+L) s'ils
  * tiennent dans 32 pas. Lignes 1-8 = pistes 1-8 : pas, déclenchements par pas (HITS et
- * ROTATE à 0), vélocité 100 et 127 sur les accents, DIVISION = StepRate, mutes du
- * fichier ; comme RDM 8, note, origine et MOD sont gardés, les variantes A/B effacées ;
+ * ROTATE à 0), vélocité 64 et 127 sur les accents (MicroTonic, 1.4.2), DIVISION = StepRate
+ * (triolets compris), SWING, FILL RATE et pas FILL du fichier (1.4.2), mutes du fichier ; comme RDM 8, note, origine et MOD sont gardés, les variantes A/B effacées ;
  * GATE et HOLD de la ligne sont gardés. Lignes 9-16 inchangées.
  *
  * Aucun indice de paramètre ajouté : poignées inactives réutilisées (generate.py). */
@@ -98,7 +98,7 @@ static void mti_apply(Engine *e,const MTPattern *m){
  for(int i=0;i<8;i++){Lane *old=&e->lane[i];
   for(int step=0;step<32;step++)for(int f=0;f<5;f++)if(old->values[step][f]>=0||(f<2&&step<m->steps))notify_id(e,LEGACY_CHANGED+14+LANES*4+i*160+step*5+f);
   Lane c;init_lane(&c,i);
-  c.f[0]=m->steps;c.f[1]=0;c.f[2]=0;c.f[3]=e->mti_sequence.division;c.f[4]=100;c.f[5]=0;c.f[6]=100;c.f[7]=old->f[7];
+  c.f[0]=m->steps;c.f[1]=0;c.f[2]=0;c.f[3]=e->mti_sequence.division;c.f[4]=64;c.triplet=e->mti_sequence.triplet;c.swing=e->mti_sequence.swing;c.fill_rate=e->mti_sequence.fill_rate;c.fill=m->fill[i]&m->trig[i];c.f[5]=0;c.f[6]=100;c.f[7]=old->f[7];
   c.f[8]=c.f[9]=note(e,i);c.f[12]=(int)((e->mti_sequence.mutes>>i)&1u);c.f[13]=0;c.hold=old->hold;c.origin=old->origin;
   pattern(&c);
   for(int k=0;k<m->steps;k++){int hit=(int)((m->trig[i]>>k)&1u);c.values[k][0]=hit;if(hit&&((m->acc[i]>>k)&1u))c.values[k][1]=127;}
@@ -150,9 +150,10 @@ static int mti_get(Engine *e,const char *key,char *b,int size){
  if(!strcmp(bare,MTI_FOLDER))return snprintf(b,size,"%s",e->mti_dir[0]?e->mti_dir:"...");
  if(!strcmp(bare,MTI_PAGE))return snprintf(b,size,"%d / %d%s",e->mti_page+1,e->mti_count?(e->mti_count+7)/8:1,e->mti_overflow?" (first 256)":"");
  if(!strcmp(bare,MTI_STATUS))return snprintf(b,size,"%s",e->mti_status[0]?e->mti_status:"MicroTonic pattern (.mtpreset)");
- if(!strcmp(bare,MTI_INFO)){MTPattern m;char name[8];mti_choice_name(e->mti_choice,name,sizeof name);static const char *rates[]={"1/32","1/16","1/8","1/4","1/2"};
+ if(!strcmp(bare,MTI_INFO)){MTPattern m;char name[8];mti_choice_name(e->mti_choice,name,sizeof name);static const char *rates[]={"1/32","1/16","1/8","1/4","1/2"};const MTSequence *sq=&e->mti_sequence;char groove[48];
+  snprintf(groove,sizeof groove,"%s%s — swing %.1f%% — fill %.2fx",rates[sq->division],sq->triplet?"T":"",sq->swing/10.,sq->fill_rate/100.); /* < 64 octets (PARAM_TEXT_MAX) */
   if(e->mti_dialog!=2)return snprintf(b,size,"%s","");
-  if(mt_choice(&e->mti_sequence,e->mti_choice,&m))return snprintf(b,size,"%s — %d steps — %s — lines 1-8",name,m.steps,rates[e->mti_sequence.division]);
+  if(mt_choice(&e->mti_sequence,e->mti_choice,&m))return snprintf(b,size,"%s — %d steps — %s",name,m.steps,groove);
   if(e->mti_choice>=MT_PATTERNS&&e->mti_sequence.pattern[e->mti_choice-12].valid&&e->mti_sequence.pattern[e->mti_choice-11].valid)
    return snprintf(b,size,"%s — %d steps: more than 32, not available",name,e->mti_sequence.pattern[e->mti_choice-12].steps+e->mti_sequence.pattern[e->mti_choice-11].steps);
   return snprintf(b,size,"%s — not available in this file",name);}

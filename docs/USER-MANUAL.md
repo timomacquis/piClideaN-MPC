@@ -62,7 +62,9 @@ The lower STEPS row sets the pattern:
 
 **ROTATE** moves the generated pattern around its cycle.
 
-**DIVISION** sets the pace of each step: 1/32, 1/16, 1/8, 1/4 or 1/2 note.
+**DIVISION** sets the pace of each step: 1/32, 1/16T, 1/16, 1/8T, 1/8, 1/4 or 1/2 note (T = triplet, since 1.4.2: the DIVISION Q-Link steps through all seven values).
+
+**MicroTonic import (CONFIG → IMPORT .MTPRESET)**: since 1.4.2 an imported pattern plays as in MicroTonic — velocity 64 (127 on accents), the file's **swing** and **FILL rolls** (⌈FILL RATE⌉ hits per step, each softer), and triplet files (1/8T, 1/16T) are accepted. Swing, FILL RATE and FILL steps are saved with the project; they cannot be edited by hand yet.
 
 Try different lengths and divisions on different lanes to hear their cycles meet and drift apart.
 

@@ -1,3 +1,16 @@
+# πClideaN 1.4.2
+
+- **MicroTonic import, as MicroTonic plays it** (rules measured for πToresQ): imported hits use velocity **64**, **127** on accents (was 100 / 127). This matches the reworked πToniC 1.3.0 engine, whose velocity response follows MicroTonic.
+- **Swing**: the file's swing is applied to lines 1–8 (odd steps delayed by Swing/200 of a step).
+- **FILL rolls**: FILL steps play ⌈FILL RATE⌉ hits spaced by step/FILL RATE, each 64/FILL RATE softer; a roll may run into the next step, as in MicroTonic.
+- **Triplets**: `.mtpreset` files in 1/8T or 1/16T are accepted (they were refused). DIVISION gains 1/16T and 1/8T; the DIVISION Q-Link steps through 1/32, 1/16T, 1/16, 1/8T, 1/8, 1/4, 1/2.
+- Factory bank (INIT + the 150 Patternarium kits of πToniC) regenerated with these rules.
+- Swing, FILL RATE and FILL steps are saved with the project; no on-screen editor yet.
+
+UID, 4 096 published parameter indices and their ranges, MIDI routing are preserved; 1.4.1 projects load unchanged. Gen2 remains untested on hardware.
+
+---
+
 # πClideaN 1.4.1
 
 - **Factory bank = INIT + the 150 Patternarium kits of πToniC**, in the same order and with the same names, so program N of πClideaN plays the pattern of kit N of πToniC (lines 1–8 use notes 36–43, the eight πToniC voices). Each program is INIT plus the kit's A+B pattern on lines 1–8 (steps, accents at 127, step rate, mutes); lines 9–16 stay as in INIT. A+B length is A plus B, as in MicroTonic: 127 kits at 32 steps, 20 at 24, 2 at 16, 1 at 10. INIT remains the default program. The six previous programs (Straight Four … Step Expression) are removed from the menu; saved projects keep their complete state.
