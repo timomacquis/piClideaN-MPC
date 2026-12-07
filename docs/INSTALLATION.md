@@ -12,9 +12,9 @@
 ## Install or update
 
 1. Save your project.
-2. Download the ZIP for your device and check it against its `.sha256` file.
+2. Download the [1.4.3 SDK ZIP](https://github.com/timomacquis/piClideaN-MPC/releases/tag/v1.4.3) and check it against its `.sha256` file.
 3. Unzip it. It contains the folder **`Timo - VST - πClideaN`** (with `INSTALL.txt` inside).
-4. Copy that folder into **`VST2 Plugins`** at the root of a drive. On the internal User Memory this is `/sdcard/VST2 Plugins/`. When updating, replace the previous folder entirely.
+4. Copy that folder into **`VST2 Plugins`** at the root of a drive. On the internal User Memory this is `/sdcard/VST2 Plugins/`. When updating, back up the previous folder outside `VST2 Plugins`, then replace it entirely.
 5. Restart the MPC app (or the device). πClideaN appears in the plugin browser under **External Plugins**.
 
 Only the direct children of `VST2 Plugins` are examined; do not nest the folder deeper and do not rename it. The folder name, `plugin.json` and the binary `piclidean_mpc.so` form one plugin identity.

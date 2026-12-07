@@ -1,8 +1,8 @@
 # πClideaN — User Manual
 
-Version 1.3.4
+Version 1.4.3
 
-Illustrations captured through Commander, using the current plugin skin and device settings.
+Real Akai Force screenshots, light interface 1.4.3.
 
 ## 1. Overview
 
@@ -16,11 +16,19 @@ Each of its sixteen lanes has an independent pattern length and rhythmic divisio
 
 Patterns can loop for different durations while staying synchronized to the tempo, creating polymeters and evolving rhythmic offsets.
 
-Five pages: PATTERN, MOD, 01 - 08, 09 - 16 and CONFIG.
+Six pages: BANK, PATTERN, MOD, 01 - 08, 09 - 16 and CONFIG.
 
 **A01–A16** select a pattern (lane).
 
-A white outline identifies the selected pattern.
+The selected lane is indicated on its button.
+
+## BANK
+
+Twelve pattern slots (A–L). IMPORT KIT opens the Patternarium collection. COPY PAT, PASTE PAT and CLEAR PAT are available.
+
+![BANK](images/Remote%20Screen%202026-12-07%2018.31.22.png)
+
+![IMPORT KIT](images/Remote%20Screen%202026-12-07%2018.31.48.png)
 
 ## 2. Connect a target
 
@@ -46,7 +54,7 @@ Use distinct notes for independent sounds, and avoid receiving the same output t
 
 ## 3. PATTERN — LINE
 
-![PATTERN LINE — A03, 18 steps, 7 hits, rotation 1](images/pattern-commander-1.3.4.png)
+![PATTERN LINE](images/Remote%20Screen%202026-12-07%2018.32.36.png)
 
 Choose a pattern from **A01 to A16**, then **LINE**. 
 
@@ -64,7 +72,7 @@ The lower STEPS row sets the pattern:
 
 **DIVISION** sets the pace of each step: 1/32, 1/16T, 1/16, 1/8T, 1/8, 1/4 or 1/2 note (T = triplet, since 1.4.2: the DIVISION Q-Link steps through all seven values).
 
-**MicroTonic import (CONFIG → IMPORT .MTPRESET)**: since 1.4.2 an imported pattern plays as in MicroTonic — velocity 64 (127 on accents), the file's **swing** and **FILL rolls** (⌈FILL RATE⌉ hits per step, each softer), and triplet files (1/8T, 1/16T) are accepted. Swing, FILL RATE and FILL steps are saved with the project; they cannot be edited by hand yet.
+**Patternarium import (BANK → IMPORT KIT)**: since 1.4.2 an imported pattern plays as in MicroTonic — velocity 64 (127 on accents), the file's **swing** and **FILL rolls** (⌈FILL RATE⌉ hits per step, each softer), and triplet files (1/8T, 1/16T) are accepted. Swing, FILL RATE and FILL steps are saved with the project; they cannot be edited by hand yet.
 
 Try different lengths and divisions on different lanes to hear their cycles meet and drift apart.
 
@@ -88,7 +96,7 @@ The upper LINE row shapes how the lane plays:
 
 **SOLO** lets you listen to one or more lanes together. Mute takes precedence.
 
-Active buttons turn **amber**.
+
 
 **1/2** slows the lane down.
 
@@ -98,7 +106,7 @@ Both move through the available rhythmic divisions.
 
 ### Selective RANDOM
 
-![RAND — HITS / ROTATE](images/rand-selection-commander-1.3.4.png)
+![RAND](images/Remote%20Screen%202026-12-07%2018.33.24.png)
 
 Keep what you like. Let chance explore the rest.
 
@@ -122,7 +130,7 @@ RAND, ALTER and Rdm 8 limit generated active steps to **75% of each lane length*
 
 ### ALTER and A/B — develop a lane
 
-![VARIATIONS — A, FREE, HITS selected](images/variations-commander-1.3.4.png)
+
 
 Tap **VAR** to open VARIATIONS. **RAND** keeps the normal two-stage parameter-selection workflow; no long press is needed.
 
@@ -158,7 +166,7 @@ A useful starting point: generate eight lanes with Rdm 8, keep unwanted lanes mu
 
 ## 4. PATTERN — EDIT
 
-![EDIT — A03, step 10, RATCHET 5](images/edit-commander-1.3.4.png)
+![EDIT](images/Remote%20Screen%202026-12-07%2018.34.31.png)
 
 Give one hit its own character.
 
@@ -201,7 +209,7 @@ In EDIT, the dimmed VELOCITY, PROBABILITY and HUMANIZE controls remain lane refe
 
 ## 5. MOD — dual LFO modulation
 
-![MOD — BOUNCE to NOTE ON; LFO 2 modulates LFO 1 depth](images/mod-commander-1.3.4.png)
+![MOD](images/Remote%20Screen%202026-12-07%2018.36.54.png)
 
 Add movement to a lane, or let a waveform create its own triggers.
 
@@ -283,13 +291,11 @@ Reassigning a PAD releases its previous LFO note.
 
 ## 6. Muted lanes and activity
 
-![A04 selected; azure activity on A01/A03 and dimmed muted lanes](images/activity-commander-1.3.4.png)
+
 
 Follow the rhythm by watching **A01–A16**.
 
-The screenshot keeps **A04** selected while **A01 and A03** flash azure. Dimmed buttons identify muted lanes; the red inner border on step 03 is the playhead.
 
-An **azure pulse** marks an emitted note reaching playback time. Your selected lane keeps its white outline.
 
 Muted lanes, solo-excluded lanes, rests and probability-rejected hits do not flash. Pulses last about 140 ms; fast ratchets can merge visually.
 
@@ -303,11 +309,11 @@ Muted lane buttons are dimmed. Selecting one does not unmute it; its selection b
 
 **Violet step:** custom expression. A violet rest remains silent.
 
-**White outer border:** selected step.
+**Selection outline:** selected step.
 
 **Red inner border:** playhead.
 
-**Amber button:** active mode or toggle.
+Active modes and toggles have a distinct visual state.
 
 **Green:** RAND selection.
 
@@ -315,7 +321,7 @@ A purple expression-control box marks a stored step lock. The step is purple whe
 
 ## 7. 01 - 08 / 09 - 16 — playback and rotation
 
-![Lanes 01–08](images/01-08-commander-1.3.4.png)
+![01–08](images/Remote%20Screen%202026-12-07%2018.38.34.png)
 
 Step back and watch eight lanes play together.
 
@@ -349,11 +355,10 @@ A cycle follows the playback mode, not necessarily a host bar. Step expression m
 
 The small **SHIFT** and **CYCLE** readouts show the current accumulated rotation and lane cycle.
 
-The screenshot selects **A04**; AUTO ROTATE is ON. The amber M buttons mute A03, A05 and A06. These row buttons act independently of the selected lane.
 
 ## 8. CONFIG — MIDI notes and GATE / HOLD
 
-![CONFIG — MIDI notes and scale assignment](images/config-commander-1.3.4.png)
+![CONFIG](images/Remote%20Screen%202026-12-07%2018.38.56.png)
 
 Give each lane its sound and choose how it holds a note.
 
@@ -365,7 +370,7 @@ The overview uses **DRUM**, with notes 36–51. The next illustration shows a pr
 
 ### Play a scale
 
-![CONFIG — Locrian mode awaiting APPLY; COUNT-IN RECORD + PLAY](images/config-scale-commander-1.3.4.png)
+![SCALE](images/Remote%20Screen%202026-12-07%2018.39.30.png)
 
 **SCALES** opens a button panel. Choose DRUM, a scale or a mode.
 
@@ -389,7 +394,7 @@ Normal host loop returns preserve independent lane cycles and note tails. Stop o
 
 ### Let it continue: HOLD
 
-The amber **HOLD** button keeps the note held until the lane’s next effective trigger. The old note is released before the new one starts.
+The **HOLD** button keeps the note held until the lane’s next effective trigger. The old note is released before the new one starts.
 
 Rests and probability-rejected hits leave it playing. Ratchets retrigger; the final repeat remains held.
 
@@ -433,7 +438,7 @@ On **MOD**:
 
 The track pages expose lane selection and playback/rotation controls. CONFIG uses touch and the data wheel.
 
-A white focus outline shows what the wheel will change.
+A focus outline shows what the wheel will change.
 
 For host automation, use the dedicated lane and step parameters. Contextual aliases depend on selection.
 
@@ -451,7 +456,7 @@ Found a rhythm you like? Save your own preset through the host’s native menu, 
 
 The saved instrument state includes both A/B variants, patterns, step expression, MIDI notes, applied scale, GATE/HOLD, COUNT-IN, playback settings and all four MOD slots.
 
-Version 1.3.4 reads older states. Its A/B state extension cannot be read by older binaries: retain original project copies if you need to return to them.
+Version 1.3.4 introduced an A/B state extension. Its A/B state extension cannot be read by older binaries: retain original project copies if you need to return to them.
 
 Held notes and live LFO phases are not saved. Stop releases owned notes.
 
@@ -465,3 +470,12 @@ ALTER and Rdm 8 use compact preferences extracted offline from Groove MIDI Datas
 ### Selection panels
 
 Selectors open a compact panel over the dimmed current screen. The opening selector turns yellow. Choose an option, or close the panel without changing the setting. Panel buttons are 36 px high; main-page controls retain their size.
+
+
+## Selection panels
+
+![Modulation destination](images/Remote%20Screen%202026-12-07%2018.37.04.png)
+
+![Waveform selection](images/Remote%20Screen%202026-12-07%2018.37.16.png)
+
+![Playback direction](images/Remote%20Screen%202026-12-07%2018.38.41.png)

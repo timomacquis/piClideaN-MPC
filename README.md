@@ -1,44 +1,30 @@
 # πClideaN
 
-**Version 1.4.2 · Sixteen-lane hybrid MIDI sequencer for Akai MPC OS**
+**Version 1.4.3**
 
-![πClideaN — PATTERN LINE, selective RAND](Cover.png)
+A 16-track Euclidean and step sequencer for Akai Force and MPC, featuring Patternarium pattern import and advanced modulation.
+
+![PATTERN LINE](docs/images/Remote%20Screen%202026-12-07%2018.32.36.png)
 
 Build evolving rhythmic and melodic patterns with sixteen independent lanes, per-step expression, scales and a native touch interface. Drive synthesizers, drum instruments and sample tracks through the plugin’s dedicated MIDI output.
 
-## Maintenance 1.3.8
+## What's new in 1.4.3
 
-Installation now follows Akai's official SDK rule: copy one plugin folder into `VST2 Plugins`, restart MPC, nothing else. No installer script, no `Synths` folder, no MPC.settings entry. Engine fixes from a code review, MOD and CONFIG selectors follow the shared colour charter (blue outline when a selector has no neutral value, amber once it leaves OFF/NONE), thinner orange playhead, larger MOD slider values. Parameters, UID, presets and project format are unchanged.
+- BANK with twelve pattern slots and Patternarium kit import.
+- New light interface and updated lightweight MOD page.
+- Gen1 build installed on Akai Force; Gen2 compiled and checked on PC, not validated on hardware.
 
-[Release notes](docs/RELEASE-NOTES-1.3.8.md). Gen2 remains untested on hardware.
-
-## Maintenance 1.4.1
-
-Installation now follows Akai's official SDK rule: copy one plugin folder into `VST2 Plugins`, restart MPC, nothing else. No installer script, no `Synths` folder, no MPC.settings entry. Engine fixes from a code review, MOD and CONFIG selectors follow the shared colour charter (blue outline when a selector has no neutral value, amber once it leaves OFF/NONE), thinner orange playhead, larger MOD slider values. Parameters, UID, presets and project format are unchanged.
-
-[Release notes](docs/RELEASE-NOTES-1.4.1.md). Gen2 remains untested on hardware.
-
-## Maintenance 1.4.2
-
-Installation now follows Akai's official SDK rule: copy one plugin folder into `VST2 Plugins`, restart MPC, nothing else. No installer script, no `Synths` folder, no MPC.settings entry. Engine fixes from a code review, MOD and CONFIG selectors follow the shared colour charter (blue outline when a selector has no neutral value, amber once it leaves OFF/NONE), thinner orange playhead, larger MOD slider values. Parameters, UID, presets and project format are unchanged.
-
-[Release notes](docs/RELEASE-NOTES-1.4.2.md). Gen2 remains untested on hardware.
-
-## Maintenance 1.3.7
-
-More controlled preset/project recalls, coherent saves with formatting outside the engine mutex, synchronized controls, transient MIDI warnings and official architecture-specific plugin manifests. The musical workflow and touch interface are unchanged.
-
-[Release notes](docs/RELEASE-NOTES-1.3.7.md) · [Validation scope](docs/VALIDATION-1.3.7.md). Gen2 remains untested on hardware.
+[Release history](https://github.com/timomacquis/piClideaN-MPC/releases) · [Version 1.4.3](https://github.com/timomacquis/piClideaN-MPC/releases/tag/v1.4.3)
 
 ## Features
 
-- Compact selection panels over the dimmed current screen, yellow opening selectors and 36 px panel buttons.
+- Light touch interface with compact selection panels.
 
 
 - Per-line rhythmic A/B variants, COPY A → B and guided ALTER.
 - Separate VAR and two-stage RAND controls, with no long press.
 - Compact, attributed rhythmic preferences derived offline from Groove MIDI Dataset.
-- Seven native presets and contextual physical Q-Links.
+- Native presets, Patternarium pattern import and contextual physical Q-Links.
 
 
 - Scale and mode assignment across sixteen lanes, with a selectable root and register.
@@ -53,7 +39,7 @@ More controlled preset/project recalls, coherent saves with formatting outside t
 - One CONFIG page for all sixteen MIDI notes and GATE / HOLD modes.
 
 - Sixteen lanes with 1–32 steps each.
-- Euclidean Steps, Hits and Rotate controls, with five rhythmic divisions.
+- Euclidean Steps, Hits and Rotate controls, with seven rhythmic divisions, including triplets.
 - Selective randomization of lane parameters with a two-stage RAND control.
 - Per-lane velocity, probability, velocity humanization and gate length.
 - Per-step velocity, probability, GATE, ratchet and ratchet decay, with full purple lock indicators.
@@ -72,31 +58,69 @@ The plugin generates MIDI only. Use a separate target instrument or sample track
 
 ## Screenshots
 
-### MOD — dual LFO modulation
+### BANK
 
-![MOD 1 assigned to A16: Random Smooth, Bounce and LFO chaining](docs/images/mod-force-1.3.0.png)
+![BANK](docs/images/Remote%20Screen%202026-12-07%2018.31.22.png)
 
-### Tracks — pattern overview and playback controls
+### Patternarium import
 
-![TR 01–08 on Akai Force: rounded controls, step indicators and automatic rotation](docs/images/tracks-force-1.2.5.png)
+![Patternarium import](docs/images/Remote%20Screen%202026-12-07%2018.31.48.png)
 
-### CONFIG — MIDI notes and GATE / HOLD
+### PATTERN LINE
 
-![CONFIG on Akai Force: sixteen MIDI notes and independent GATE / HOLD controls](docs/images/config-force-1.2.5.png)
+![PATTERN LINE](docs/images/Remote%20Screen%202026-12-07%2018.32.36.png)
+
+### Selective RAND
+
+![Selective RAND](docs/images/Remote%20Screen%202026-12-07%2018.33.24.png)
+
+### PATTERN EDIT
+
+![PATTERN EDIT](docs/images/Remote%20Screen%202026-12-07%2018.34.31.png)
+
+### MOD
+
+![MOD](docs/images/Remote%20Screen%202026-12-07%2018.36.54.png)
+
+### Modulation destination
+
+![Modulation destination](docs/images/Remote%20Screen%202026-12-07%2018.37.04.png)
+
+### Waveform selection
+
+![Waveform selection](docs/images/Remote%20Screen%202026-12-07%2018.37.16.png)
+
+### 01–08
+
+![01–08](docs/images/Remote%20Screen%202026-12-07%2018.38.34.png)
+
+### Playback direction
+
+![Playback direction](docs/images/Remote%20Screen%202026-12-07%2018.38.41.png)
+
+### CONFIG
+
+![CONFIG](docs/images/Remote%20Screen%202026-12-07%2018.38.56.png)
+
+### Scale selection
+
+![Scale selection](docs/images/Remote%20Screen%202026-12-07%2018.39.30.png)
 
 ## Download and setup
 
-Choose the folder for your device. Both builds use πClideaN **1.4.2**.
+One SDK package includes both architectures. Both builds use πClideaN **1.4.3**.
 
 | Device generation | Architecture | Download | Installation |
 | --- | --- | --- | --- |
-| **Gen1 / Force** and **Gen2** | **ARM32** + **ARM64** in one folder | [piClideaN-1.4.2-mpc-sdk.zip](https://github.com/timomacquis/piClideaN-MPC/releases/download/v1.4.2/piClideaN-1.4.2-mpc-sdk.zip) | [Installation guide](docs/INSTALLATION.md) · [Gen2 guide](docs/INSTALLATION-GEN2.md) |
+| **Gen1 / Force** and **Gen2** | **ARM32** + **ARM64** in one folder | [piClideaN-1.4.3-mpc-sdk.zip](https://github.com/timomacquis/piClideaN-MPC/releases/download/v1.4.3/piClideaN-1.4.3-mpc-sdk.zip) | [Installation guide](docs/INSTALLATION.md) · [Gen2 guide](docs/INSTALLATION-GEN2.md) |
 
 Unzip, copy the folder **`Timo - VST - πClideaN`** into **`VST2 Plugins`** at the root of a drive (User Memory: `/sdcard/VST2 Plugins`), then restart MPC. This is the installation method defined by Akai's plugin SDK. Gen2 packages are built from the same sources with the Live III skin workaround and await device validation. Thanks to Thomas Phillips for the original Gen2 port.
 
 ## Documentation
 
-- [User manual](docs/USER-MANUAL.md) · [Standalone illustrated manual](docs/USER-MANUAL.html)
+- [User manual (EN)](docs/USER-MANUAL.md) · [Mode d'emploi (FR)](docs/MODE-EMPLOI.md)
+- HTML manuals: [English](docs/USER-MANUAL.html) · [Français](docs/MODE-EMPLOI.html)
+- [Release notes 1.4.3](docs/RELEASE-NOTES-1.4.3.md)
 - [MIDI engine](docs/ENGINE.md)
 - [Implementation](docs/IMPLEMENTATION.md)
 - [Build from source](docs/BUILD.md) · [Release procedure](docs/RELEASING.md)
