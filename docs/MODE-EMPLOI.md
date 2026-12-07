@@ -1,8 +1,8 @@
 # πClideaN — Mode d’emploi
 
-Version 1.3.4
+Version 1.4.3
 
-Illustrations capturées avec Commander, à partir du skin actuel et des réglages de l’instrument.
+Captures réelles de la Force, interface claire 1.4.3.
 
 ## 1. Principe
 
@@ -14,11 +14,19 @@ Mais également l’autorotation, les différents sens de lecture, et la modulat
 Ses seize pistes possèdent chacune une longueur de motif et une division rythmique indépendantes. 
 Elles peuvent ainsi boucler sur des durées différentes tout en restant synchronisées au tempo, créant des polymètres et des décalages rythmiques évolutifs.
 
-Cinq onglets : PATTERN, MOD, 01 - 08, 09 - 16 et CONFIG. 
+Six onglets : BANK, PATTERN, MOD, 01 - 08, 09 - 16 et CONFIG.
 
 **A01–A16** sélectionnent un pattern, autrement dit une ligne.
 
-Le contour blanc indique le pattern sélectionné.
+La sélection est indiquée sur le bouton de la ligne.
+
+## BANK
+
+Douze emplacements de patterns (A–L). IMPORT KIT ouvre la collection Patternarium. Les commandes COPY PAT, PASTE PAT et CLEAR PAT sont disponibles.
+
+![BANK](images/Remote%20Screen%202026-12-07%2018.31.22.png)
+
+![IMPORT KIT](images/Remote%20Screen%202026-12-07%2018.31.48.png)
 
 ## 2. Connecter une cible
 
@@ -44,7 +52,7 @@ Utilise des notes distinctes pour les sons indépendants et évite de recevoir d
 
 ## 3. PATTERN — LINE
 
-![PATTERN LINE — A03, 18 pas, 7 frappes, rotation 1](images/pattern-commander-1.3.4.png)
+![PATTERN LINE](images/Remote%20Screen%202026-12-07%2018.32.36.png)
 
 Choisis **A01–A16**, puis **LINE**. Construis un motif et donne son caractère à toute la ligne.
 
@@ -60,7 +68,7 @@ La rangée STEPS construit le motif :
 
 **DIVISION** donne la durée de chaque pas : 1/32, 1/16T, 1/16, 1/8T, 1/8, 1/4 ou 1/2 note (T = triolet, depuis 1.4.2 : la Q-Link DIVISION parcourt les sept valeurs).
 
-**Import MicroTonic (CONFIG → IMPORT .MTPRESET)** : depuis 1.4.2, le motif importé joue comme dans Microtonic — vélocité 64 (127 sur les accents), **swing** et **roulements FILL** du fichier (⌈FILL RATE⌉ coups par pas, de plus en plus faibles), et les fichiers en triolets (1/8T, 1/16T) sont acceptés. Swing, FILL RATE et pas FILL sont gardés avec le projet ; ils ne se règlent pas encore à la main.
+**Import MicroTonic (BANK → IMPORT KIT)** : depuis 1.4.2, le motif importé joue comme dans Microtonic — vélocité 64 (127 sur les accents), **swing** et **roulements FILL** du fichier (⌈FILL RATE⌉ coups par pas, de plus en plus faibles), et les fichiers en triolets (1/8T, 1/16T) sont acceptés. Swing, FILL RATE et pas FILL sont gardés avec le projet ; ils ne se règlent pas encore à la main.
 
 Essaie des longueurs et divisions différentes entre les lignes pour entendre leurs cycles se croiser et se décaler.
 
@@ -84,7 +92,7 @@ La rangée LINE façonne le jeu de la ligne :
 
 **SOLO** permet d’écouter une ou plusieurs lignes ensemble. Mute reste prioritaire.
 
-Les boutons actifs passent à l’**ambre**.
+
 
 **1/2** ralentit la ligne.
 
@@ -94,7 +102,7 @@ Ces deux commandes parcourent les divisions rythmiques disponibles.
 
 ### RAND sélectif
 
-![RAND — HITS / ROTATE](images/rand-selection-commander-1.3.4.png)
+![RAND](images/Remote%20Screen%202026-12-07%2018.33.24.png)
 
 Garde ce qui te plaît. Laisse le hasard explorer le reste.
 
@@ -118,7 +126,7 @@ RAND, ALTER et RDM 8 limitent les pas actifs générés à **75 % de la longueur
 
 ### ALTER et A/B — faire évoluer une ligne
 
-![VARIATIONS — A, FREE, HITS sélectionné](images/variations-commander-1.3.4.png)
+
 
 Touche **VAR** pour ouvrir VARIATIONS. **RAND** conserve la sélection des paramètres puis l’application au deuxième appui ; aucun appui long n’est nécessaire.
 
@@ -154,7 +162,7 @@ Pour démarrer : génère huit lignes avec RDM 8, garde les lignes indésirables
 
 ## 4. PATTERN — EDIT
 
-![EDIT — A03, pas 10, RATCHET 5](images/edit-commander-1.3.4.png)
+![EDIT](images/Remote%20Screen%202026-12-07%2018.34.31.png)
 
 Donne son propre caractère à une frappe.
 
@@ -197,7 +205,7 @@ En EDIT, VELOCITY, PROBABILITY et HUMANIZE restent des références de ligne gri
 
 ## 5. MOD — deux LFO par emplacement
 
-![MOD — BOUNCE vers NOTE ON ; LFO 2 module la profondeur du LFO 1](images/mod-commander-1.3.4.png)
+![MOD](images/Remote%20Screen%202026-12-07%2018.36.54.png)
 
 Ajoute du mouvement à une ligne, ou laisse une forme d’onde créer ses propres déclenchements.
 
@@ -279,7 +287,7 @@ Réaffecter un PAD libère sa précédente note LFO.
 
 ## 6. État Mute et activité des lignes
 
-![A04 sélectionnée ; activité azur sur A01/A03 et lignes mutées atténuées](images/activity-commander-1.3.4.png)
+
 
 Suis le rythme en regardant **A01–A16**.
 
@@ -311,7 +319,7 @@ Un encart de paramètre violet indique un lock du pas sélectionné. Le pas devi
 
 ## 7. 01 - 08 / 09 - 16 — lecture et rotation
 
-![Lanes 01–08](images/01-08-commander-1.3.4.png)
+![01–08](images/Remote%20Screen%202026-12-07%2018.38.34.png)
 
 Prends du recul et regarde huit lignes jouer ensemble.
 
@@ -349,7 +357,7 @@ Sur la capture, **A04** est sélectionnée et AUTO ROTATE est actif. Les boutons
 
 ## 8. CONFIG — notes MIDI et GATE / HOLD
 
-![CONFIG — MIDI notes and scale assignment](images/config-commander-1.3.4.png)
+![CONFIG](images/Remote%20Screen%202026-12-07%2018.38.56.png)
 
 Associe un son à chaque ligne, puis choisis la tenue de ses notes.
 
@@ -359,7 +367,7 @@ La vue générale utilise **DRUM**, avec les notes 36–51. La seconde capture m
 
 ### Jouer une gamme
 
-![CONFIG — Locrian mode en attente d’APPLY ; COUNT-IN RECORD + PLAY](images/config-scale-commander-1.3.4.png)
+![SCALE](images/Remote%20Screen%202026-12-07%2018.39.30.png)
 
 **SCALES** ouvre le panneau des gammes. Choisis **DRUM**, une gamme ou un mode.
 
@@ -461,3 +469,12 @@ ALTER et RDM 8 utilisent des préférences compactes extraites de Groove MIDI Da
 ### Panneaux de sélection
 
 Les sélecteurs ouvrent un panneau compact au-dessus de l’écran assombri. Le bouton d’ouverture devient jaune. Choisis une option, ou ferme le panneau sans modifier le réglage. Les boutons internes font 36 px ; les commandes de la page gardent leur taille.
+
+
+## Sélecteurs
+
+![Modulation destination](images/Remote%20Screen%202026-12-07%2018.37.04.png)
+
+![Waveform selection](images/Remote%20Screen%202026-12-07%2018.37.16.png)
+
+![Playback direction](images/Remote%20Screen%202026-12-07%2018.38.41.png)
