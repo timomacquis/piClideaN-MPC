@@ -72,7 +72,7 @@ The lower STEPS row sets the pattern:
 
 **DIVISION** sets the pace of each step: 1/32, 1/16T, 1/16, 1/8T, 1/8, 1/4 or 1/2 note (T = triplet, since 1.4.2: the DIVISION Q-Link steps through all seven values).
 
-**MicroTonic import (BANK → IMPORT KIT)**: since 1.4.2 an imported pattern plays as in MicroTonic — velocity 64 (127 on accents), the file's **swing** and **FILL rolls** (⌈FILL RATE⌉ hits per step, each softer), and triplet files (1/8T, 1/16T) are accepted. Swing, FILL RATE and FILL steps are saved with the project; they cannot be edited by hand yet.
+**Patternarium import (BANK → IMPORT KIT)**: since 1.4.2 an imported pattern plays as in MicroTonic — velocity 64 (127 on accents), the file's **swing** and **FILL rolls** (⌈FILL RATE⌉ hits per step, each softer), and triplet files (1/8T, 1/16T) are accepted. Swing, FILL RATE and FILL steps are saved with the project; they cannot be edited by hand yet.
 
 Try different lengths and divisions on different lanes to hear their cycles meet and drift apart.
 
@@ -295,9 +295,7 @@ Reassigning a PAD releases its previous LFO note.
 
 Follow the rhythm by watching **A01–A16**.
 
-The screenshot keeps **A04** selected while **A01 and A03** flash azure. Dimmed buttons identify muted lanes; the red inner border on step 03 is the playhead.
 
-An **azure pulse** marks an emitted note reaching playback time. Your selected lane keeps its white outline.
 
 Muted lanes, solo-excluded lanes, rests and probability-rejected hits do not flash. Pulses last about 140 ms; fast ratchets can merge visually.
 
@@ -311,11 +309,11 @@ Muted lane buttons are dimmed. Selecting one does not unmute it; its selection b
 
 **Violet step:** custom expression. A violet rest remains silent.
 
-**White outer border:** selected step.
+**Selection outline:** selected step.
 
 **Red inner border:** playhead.
 
-**Amber button:** active mode or toggle.
+Active modes and toggles have a distinct visual state.
 
 **Green:** RAND selection.
 
@@ -357,7 +355,6 @@ A cycle follows the playback mode, not necessarily a host bar. Step expression m
 
 The small **SHIFT** and **CYCLE** readouts show the current accumulated rotation and lane cycle.
 
-The screenshot selects **A04**; AUTO ROTATE is ON. The amber M buttons mute A03, A05 and A06. These row buttons act independently of the selected lane.
 
 ## 8. CONFIG — MIDI notes and GATE / HOLD
 
@@ -397,7 +394,7 @@ Normal host loop returns preserve independent lane cycles and note tails. Stop o
 
 ### Let it continue: HOLD
 
-The amber **HOLD** button keeps the note held until the lane’s next effective trigger. The old note is released before the new one starts.
+The **HOLD** button keeps the note held until the lane’s next effective trigger. The old note is released before the new one starts.
 
 Rests and probability-rejected hits leave it playing. Ratchets retrigger; the final repeat remains held.
 
@@ -441,7 +438,7 @@ On **MOD**:
 
 The track pages expose lane selection and playback/rotation controls. CONFIG uses touch and the data wheel.
 
-A white focus outline shows what the wheel will change.
+A focus outline shows what the wheel will change.
 
 For host automation, use the dedicated lane and step parameters. Contextual aliases depend on selection.
 
@@ -459,7 +456,7 @@ Found a rhythm you like? Save your own preset through the host’s native menu, 
 
 The saved instrument state includes both A/B variants, patterns, step expression, MIDI notes, applied scale, GATE/HOLD, COUNT-IN, playback settings and all four MOD slots.
 
-Version 1.3.4 reads older states. Its A/B state extension cannot be read by older binaries: retain original project copies if you need to return to them.
+Version 1.3.4 introduced an A/B state extension. Its A/B state extension cannot be read by older binaries: retain original project copies if you need to return to them.
 
 Held notes and live LFO phases are not saved. Stop releases owned notes.
 
