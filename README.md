@@ -4,7 +4,7 @@
 
 A 16-track Euclidean and step sequencer for Akai Force and MPC, featuring Patternarium pattern import and advanced modulation.
 
-![πClideaN — PATTERN LINE, selective RAND](Cover.png)
+![PATTERN LINE](docs/images/Remote%20Screen%202026-12-07%2018.32.36.png)
 
 Build evolving rhythmic and melodic patterns with sixteen independent lanes, per-step expression, scales and a native touch interface. Drive synthesizers, drum instruments and sample tracks through the plugin’s dedicated MIDI output.
 
@@ -58,17 +58,53 @@ The plugin generates MIDI only. Use a separate target instrument or sample track
 
 ## Screenshots
 
-### MOD — dual LFO modulation
+### BANK
 
-![MOD 1 assigned to A16: Random Smooth, Bounce and LFO chaining](docs/images/mod-force-1.3.0.png)
+![BANK](docs/images/Remote%20Screen%202026-12-07%2018.31.22.png)
 
-### Tracks — pattern overview and playback controls
+### Patternarium import
 
-![TR 01–08 on Akai Force: rounded controls, step indicators and automatic rotation](docs/images/tracks-force-1.2.5.png)
+![Patternarium import](docs/images/Remote%20Screen%202026-12-07%2018.31.48.png)
 
-### CONFIG — MIDI notes and GATE / HOLD
+### PATTERN LINE
 
-![CONFIG on Akai Force: sixteen MIDI notes and independent GATE / HOLD controls](docs/images/config-force-1.2.5.png)
+![PATTERN LINE](docs/images/Remote%20Screen%202026-12-07%2018.32.36.png)
+
+### Selective RAND
+
+![Selective RAND](docs/images/Remote%20Screen%202026-12-07%2018.33.24.png)
+
+### PATTERN EDIT
+
+![PATTERN EDIT](docs/images/Remote%20Screen%202026-12-07%2018.34.31.png)
+
+### MOD
+
+![MOD](docs/images/Remote%20Screen%202026-12-07%2018.36.54.png)
+
+### Modulation destination
+
+![Modulation destination](docs/images/Remote%20Screen%202026-12-07%2018.37.04.png)
+
+### Waveform selection
+
+![Waveform selection](docs/images/Remote%20Screen%202026-12-07%2018.37.16.png)
+
+### 01–08
+
+![01–08](docs/images/Remote%20Screen%202026-12-07%2018.38.34.png)
+
+### Playback direction
+
+![Playback direction](docs/images/Remote%20Screen%202026-12-07%2018.38.41.png)
+
+### CONFIG
+
+![CONFIG](docs/images/Remote%20Screen%202026-12-07%2018.38.56.png)
+
+### Scale selection
+
+![Scale selection](docs/images/Remote%20Screen%202026-12-07%2018.39.30.png)
 
 ## Download and setup
 
