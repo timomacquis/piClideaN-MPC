@@ -119,7 +119,7 @@ Unzip, copy the folder **`Timo - VST - πClideaN`** into **`VST2 Plugins`** at t
 ## Documentation
 
 - [User manual (EN)](docs/USER-MANUAL.md) · [Mode d'emploi (FR)](docs/MODE-EMPLOI.md)
-- HTML manuals: [English](docs/USER-MANUAL.html) · [Français](docs/MODE-EMPLOI.html)
+- Offline illustrated HTML manuals (download the raw HTML file; all screenshots are embedded): [English](docs/USER-MANUAL.html) · [Français](docs/MODE-EMPLOI.html)
 - [Release notes 1.4.3](docs/RELEASE-NOTES-1.4.3.md)
 - [MIDI engine](docs/ENGINE.md)
 - [Implementation](docs/IMPLEMENTATION.md)
