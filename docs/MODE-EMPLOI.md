@@ -68,7 +68,7 @@ La rangée STEPS construit le motif :
 
 **DIVISION** donne la durée de chaque pas : 1/32, 1/16T, 1/16, 1/8T, 1/8, 1/4 ou 1/2 note (T = triolet, depuis 1.4.2 : la Q-Link DIVISION parcourt les sept valeurs).
 
-**Import MicroTonic (BANK → IMPORT KIT)** : depuis 1.4.2, le motif importé joue comme dans Microtonic — vélocité 64 (127 sur les accents), **swing** et **roulements FILL** du fichier (⌈FILL RATE⌉ coups par pas, de plus en plus faibles), et les fichiers en triolets (1/8T, 1/16T) sont acceptés. Swing, FILL RATE et pas FILL sont gardés avec le projet ; ils ne se règlent pas encore à la main.
+**Import Patternarium (BANK → IMPORT KIT)** : depuis 1.4.2, le motif importé joue comme dans Microtonic — vélocité 64 (127 sur les accents), **swing** et **roulements FILL** du fichier (⌈FILL RATE⌉ coups par pas, de plus en plus faibles), et les fichiers en triolets (1/8T, 1/16T) sont acceptés. Swing, FILL RATE et pas FILL sont gardés avec le projet ; ils ne se règlent pas encore à la main.
 
 Essaie des longueurs et divisions différentes entre les lignes pour entendre leurs cycles se croiser et se décaler.
 
@@ -166,7 +166,6 @@ Pour démarrer : génère huit lignes avec RDM 8, garde les lignes indésirables
 
 Donne son propre caractère à une frappe.
 
-Sur la capture, **A03 / pas 10** possède **RATCHET 5**. L’encart entier et le pas violets signalent ce réglage personnalisé.
 
 Choisis **EDIT**, puis un pas. La rangée **STEP** lui appartient maintenant.
 
@@ -291,9 +290,7 @@ Réaffecter un PAD libère sa précédente note LFO.
 
 Suis le rythme en regardant **A01–A16**.
 
-Sur la capture, **A04** reste sélectionnée pendant que **A01 et A03** pulsent en azur. Les boutons atténués repèrent les lignes mutées ; le contour orange interne du pas 03 marque la tête de lecture.
 
-Une **impulsion azur** indique qu’une note émise arrive à son heure de lecture. Ta ligne sélectionnée garde son contour blanc.
 
 Lignes mutées, exclues du solo, silences et frappes rejetées par probabilité ne pulsent pas. Une impulsion dure environ 140 ms ; les ratchets rapides peuvent fusionner visuellement.
 
@@ -307,7 +304,7 @@ Les boutons des lignes mutées sont atténués. Les sélectionner ne les démute
 
 **Pas violet :** expression personnalisée. Un silence violet reste silencieux.
 
-**Contour blanc externe :** pas sélectionné.
+**Contour de sélection :** pas sélectionné.
 
 **Contour orange interne :** tête de lecture.
 
@@ -353,7 +350,6 @@ Le cycle dépend du parcours, pas nécessairement d’une mesure hôte. Les expr
 
 Les petits compteurs **SHIFT** et **CYCLE** affichent la rotation cumulée et le cycle courant.
 
-Sur la capture, **A04** est sélectionnée et AUTO ROTATE est actif. Les boutons M ambrés coupent A03, A05 et A06 ; ils agissent sur leur rangée, indépendamment de la ligne sélectionnée.
 
 ## 8. CONFIG — notes MIDI et GATE / HOLD
 
@@ -437,7 +433,7 @@ Dans **MOD** :
 
 Les pages de pistes exposent la sélection et les réglages de parcours/rotation. CONFIG utilise le tactile et la molette.
 
-Le contour blanc de focus indique ce que la molette va modifier.
+Le contour de focus indique ce que la molette va modifier.
 
 Pour l’automatisation hôte, utilise les paramètres propres aux lignes et aux pas. Les alias contextuels dépendent de la sélection.
 
@@ -455,7 +451,7 @@ Tu tiens un rythme qui te plaît ? Sauve ton propre preset depuis le menu natif 
 
 L’état sauvegardé conserve les deux variantes A/B, motifs, expressions par pas, notes MIDI, gamme appliquée, GATE/HOLD, COUNT-IN, parcours et les quatre emplacements MOD.
 
-La 1.3.4 lit les anciens états. Son extension A/B ne peut pas être lue par les anciens moteurs : conserve les projets originaux pour pouvoir y revenir.
+La 1.3.4 a introduit une extension d’état A/B. Son extension A/B ne peut pas être lue par les anciens moteurs : conserve les projets originaux pour pouvoir y revenir.
 
 Les notes tenues et les phases LFO de lecture ne sont pas sauvegardées. Stop relâche les notes détenues.
 
