@@ -62,7 +62,7 @@ typedef struct {int at,len;} MTToken;
 typedef struct {
  const char *text;MTToken *tok;int count,i,nodes;
  int field[8][MT_SOUND_FIELDS],output[8],sound[8]; /* token index + 1, 0 = absent */
- int pattern[MT_PATTERNS],length[MT_PATTERNS],row[MT_PATTERNS][8],trig[MT_PATTERNS][8],acc[MT_PATTERNS][8],fill[MT_PATTERNS][8];
+ int chained[MT_PATTERNS],pattern[MT_PATTERNS],length[MT_PATTERNS],row[MT_PATTERNS][8],trig[MT_PATTERNS][8],acc[MT_PATTERNS][8],fill[MT_PATTERNS][8];
  int steprate,active,mutes,swing,fillrate; /* scalars; mutes = index of its '{' + 1 */
  char message[MT_MESSAGE];
 } MTParser;
@@ -140,6 +140,7 @@ static int mt_value(MTParser *p,int depth,int role,int sound){
    else if(role==MT_PATTERN_LIST&&len==1&&group&&((name[0]>='a'&&name[0]<='l')||(name[0]>='A'&&name[0]<='L'))){child=MT_PATTERN;child_sound=(name[0]|32)-'a';p->pattern[child_sound]=1;}
    else if(role==MT_PATTERN){
     if(mt_named(p,key,"Length")&&!group)p->length[sound]=p->i+1;
+    else if(mt_named(p,key,"Chained")&&!group)p->chained[sound]=p->i+1;
     else if(digit>=0&&group){child=MT_ROW;child_sound=sound*8+digit;p->row[sound][digit]=1;}
    }
    else if(role==MT_ROW&&!group){
@@ -262,7 +263,7 @@ static int mt_load(const char *path,MTKit *kit){size_t n;char *text=mt_read(path
 
 /* ---- Sequences ---- */
 #define MT_CHOICES 23 /* 0-11: one pattern A-L; 12-22: A+B ... K+L end to end */
-typedef struct {int steps,valid;uint32_t trig[8],acc[8],fill[8];} MTPattern;
+typedef struct {int steps,valid,chained;uint32_t trig[8],acc[8],fill[8];} MTPattern;
 typedef struct {
  MTPattern pattern[MT_PATTERNS];
  int division;          /* StepRate 1/32 1/16 1/8 -> πClideaN DIVISION 0..2 (default 1/16) */
@@ -295,7 +296,7 @@ static int mt_sequence(MTParser *p,MTSequence *q){
   if(!p->pattern[k]||!p->length[k])continue;
   s=mt_content(p,p->length[k]-1,&n);if(!mt_number(s,n,&length)||length!=floor(length)||length<1||length>32)continue;
   int ok=1;for(int r=0;r<8&&ok;r++){ok=p->row[k][r]&&mt_row_bits(p,p->trig[k][r],(int)length,&m->trig[r])&&mt_row_bits(p,p->acc[k][r],(int)length,&m->acc[r])&&mt_row_bits(p,p->fill[k][r],(int)length,&m->fill[r]);}
-  if(ok){m->steps=(int)length;m->valid=1;q->usable++;}else memset(m,0,sizeof *m);
+  if(ok){m->steps=(int)length;m->chained=p->chained[k]&&mt_named(p,p->chained[k]-1,"true");m->valid=1;q->usable++;}else memset(m,0,sizeof *m);
  }
  if(!q->usable)return mt_fail(p,"No usable pattern");
  return 1;

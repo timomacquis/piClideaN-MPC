@@ -28,7 +28,7 @@ trig('next_line','Next line',step_of='line',step_delta=1)
 fields=[('steps',1,32,16),('hits',0,32,4),('rotate',0,31,0),('division',0,4,1),('velocity',1,127,112),('humanize',0,50,0),('prob',0,100,100),('gate',10,95,50)]
 for key,lo,hi,de in fields:
  if key=='division':choice('sel_'+key,key.upper(),['1/32','1/16','1/8','1/4','1/2'],de)
- else:add('sel_'+key,'PROBABILITY' if key=='prob' else key.upper(),lo,hi,de,nudge_pct=10 if key in ('steps','hits','rotate') else 0,unit='%' if key in ('prob','gate') else '')
+ else:add('sel_'+key,'PROBABILITY' if key=='prob' else 'LENGTH' if key=='steps' else key.upper(),lo,hi,de,nudge_pct=10 if key in ('steps','hits','rotate') else 0,unit='%' if key in ('prob','gate') else '')
 for k in ['sel_mute','sel_solo']:add(k,k[4:].upper(),0,1,0)
 for i in range(8):
  for key,lo,hi,de in fields:
@@ -58,18 +58,18 @@ trig('choose_bank','Open scales',refresh_display=False,hold_ms=100)
 choice('choose_sound','SCALES',['DRUM','Major','Natural minor','Harmonic minor','Melodic minor','Major pentatonic','Minor pentatonic','Blues','Chromatic','Ionian mode','Dorian mode','Phrygian mode','Lydian mode','Mixolydian mode','Aeolian mode','Locrian mode'])
 # Evolution: append only; legacy indices and ranges stay unchanged.
 choice('edit_view','Pattern view',['LINE','EDIT'],default=1,refresh_display=True)
-add('edit_tool','Step tool',0,1,0,dynamic_display=True)
+add('edit_tool','Step tool',0,3,0,dynamic_display=True)  # 1.5.1 : SELECT, TRIG, ACCENT, FILL
 for k,n,lo,hi,de in [('step_velocity','VELOCITY',1,127,100),('step_prob','PROBABILITY',0,100,100),('step_ratchet','RATCHET',1,8,1),('step_decay','DECAY',0,150,100)]:
  add(k,n,lo,hi,de,unit='%' if k in ('step_prob','step_decay') else 'x' if k=='step_ratchet' else '')
 for key in ['erase_values','undo','redo','reset_phase']:trig(key,key.replace('_',' ').upper(),refresh_display=False)
-add('play_mode','Playback mode',0,4,0,dynamic_display=True)
+add('play_mode','PLAYHEAD',0,4,0,dynamic_display=True)
 add('auto_rotate','Auto rotate',0,1,0)
 add('auto_shift','Shift',-8,8,1)
 add('auto_every','Every cycles',1,16,1)
 for key in ['can_undo','can_redo']:add(key,key,0,1,0,poll=False)
 for k in ['step_scope','line_scope','phase_label']+[f'step_inherit{i}' for i in range(4)]:add(k,k,display='string',poll=False)
 # New cell readouts carry purple independently of hit/selection/head. Retain old cell ranges.
-for i in range(32):add(f'editcell{i}',f'Edit cell {i+1}',0,17,0,poll=False)
+for i in range(32):add(f'editcell{i}',f'Edit cell {i+1}',0,41,0,poll=False)
 for i in range(8):
  for key,lo,hi,de in [('playmode',0,4,0),('auto',0,1,0),('shift',-8,8,1),('every',1,16,1)]:add(f'l{i}_{key}',f'L{i+1} {key}',lo,hi,de)
  for step in range(32):
@@ -81,7 +81,7 @@ add('phase_offset','SHIFT',0,31,0,poll=False)
 for i in range(4):add(f'step_custom{i}',f'Step custom {i}',0,1,0,poll=False)
 add('step_position','Selected visible step',1,32,1,poll=False)
 for i in range(8):
- for j in range(32):add(f'trackcell{i}_{j}',f'Track {i+1} step {j+1}',0,8,0,poll=False)
+ for j in range(32):add(f'trackcell{i}_{j}',f'Track {i+1} step {j+1}',0,20,0,poll=False)
 for k in ['sel_mute','sel_solo','auto_rotate']+[f'l{i}_{kind}' for i in range(8) for kind in ['mute','solo']]:trig('toggle_'+k,'Toggle '+k)
 # Sixteen-lane extension: preserve the entire published 2196-key prefix.
 old_lanes=[dict(p) for p in P if p['key'].startswith('l0_')]
@@ -100,7 +100,7 @@ for i in range(8,16):
  trig(f'open_sound{i}',f'Choose sound {i+1}',refresh_display=True)
  add(f'name{i}',f'Lane {i+1} sound',display='string',poll=False)
  add(f'line_on{i}',f'Lane {i+1} selected',0,1,0,poll=False)
- for j in range(32):add(f'trackcell{i}_{j}',f'Track {i+1} step {j+1}',0,8,0,poll=False)
+ for j in range(32):add(f'trackcell{i}_{j}',f'Track {i+1} step {j+1}',0,20,0,poll=False)
  for kind in ['mute','solo']:trig(f'toggle_l{i}_{kind}',f'Toggle line {i+1} {kind}')
 add('line_select16','Selected lane',0,15,0,refresh_display=True,nudge_pct=10)
 # Append-only HOLD flags; all 3925 published definitions remain unchanged.
@@ -129,7 +129,8 @@ for j in range(4):trig(f'mod_choose{j}',f'Choose MOD {j+1}',refresh_display=True
 choice('mod_pad','PAD',['NONE']+[f'A{i+1:02}' for i in range(16)],refresh_display=True)
 for j in range(2):
  for k in range(32):
-  if k==30:add(f'mod_stairs{j}',f'LFO {j+1} static render style',0,2,0,poll=False)
+  if j==0 and k in (27,28):add(f'mod_trace0_{k}',f'LFO {k-26} contextual controls',0,1,0,poll=False,refresh_display=False)
+  elif k==30:add(f'mod_stairs{j}',f'LFO {j+1} static render style',0,2,0,poll=False)
   elif j==0 and k==31:add('mod_slot','Selected MOD slot',0,3,0,poll=False)
   elif j==1 and k==31:add('mod_tempo','Preview window',0,1000,120,poll=False,dynamic_display=True)
   else:add(f'mod_trace{j}_{k}',f'LFO {j+1} static segment {k+1}',0,1023,528,poll=False)
@@ -163,8 +164,25 @@ for param in P:
  elif k=='port_label':param.update(name='Import pattern',display='int',min=0,max=len(MTI_CHOICES)-1,options=MTI_CHOICES,poll=False,refresh_display=False)
  elif k in ('line_label','target_label','step_label','step_scope','line_scope'):
   param.update(name={'line_label':'Import folder','target_label':'Import page','step_label':'Import status','step_scope':'Import pattern info','line_scope':'Import pattern lengths'}[k])
+# Retired preview handles (the skin uses g0_* through g7_* for the actual MOD plots).
+bank_controls=[
+ ('PATTERN',0,11,0),('PLAYING',0,11,0),
+ *[(f'CHAIN {chr(65+i)}',0,1,0) for i in range(11)],
+ ('NEXT',0,12,12),('LENGTH',1,32,16),('STEP RATE',0,6,2),('SWING',0,1000,0),
+ ('FILL RATE',200,800,200),('MASTER',-100,0,0),('COPY PAT',0,1,0),
+ ('PASTE PAT',0,1,0),('CLEAR PAT',0,1,0),('BANK STATUS',0,1,0),('IMPORT KIT',0,1,0),
+ ('LANE SWING',0,1000,0),('LANE FILL RATE',200,800,200)]  # 1.5.1 : 24-25, poignées LFO 2 inactives
+for i,(name,lo,hi,default) in enumerate(bank_controls):
+ if not name:continue
+ param=next(p for p in P if p['key']==f'mod_trace1_{i}')
+ param.update(name=name,min=lo,max=hi,default=default,refresh_display=False)
+ if 14<=i<=18 or i in (24,25):param['dynamic_display']=True
+ if i in (19,20,21,23):param['momentary']=True
+ if i==22:param['display']='string'
+for param in P:  # 1.5.1 : la destination RATCHET devient FILL RATE, DECAY n'est plus proposée
+ if param['key'] in ('mod0_dest','mod1_dest'):param['options']=[{'RATCHET':'FILL RATE','DECAY':'-'}.get(o,o) for o in param['options']]
 (B/'params.json').write_text(json.dumps(P,ensure_ascii=True,indent=2)+'\n')
-(B/'vst.json').write_text(json.dumps(dict(name=DISPLAY_NAME,vendor='Timo',uid='PiCN',version=sum(int(v)*m for v,m in zip(VERSION.split("-",1)[0].split("."),(10000,100,1))),so='piclidean_mpc.so',params='params.json',custom_skin=True,cc=False,nrpn=False,defines={'HAS_SONG_POS':1,'HAS_DISPLAY_REV':0,'DISPLAY_REV_NO_UPDATE':1,'PARAM_TEXT_MAX':64,'PICN_HOST_CONTEXT':1,'PICN_NOTIFICATION_BUDGET':8,'MPC_CHUNK_BYTES':32768,'PICN_FACTORY_PROGRAMS':1}),indent=2)+'\n')
+(B/'vst.json').write_text(json.dumps(dict(name=DISPLAY_NAME,vendor='Timo',uid='PiCN',version=sum(int(v)*m for v,m in zip(VERSION.split("-",1)[0].split("."),(10000,100,1))),so='piclidean_mpc.so',params='params.json',custom_skin=True,cc=False,nrpn=False,defines={'HAS_SONG_POS':1,'HAS_DISPLAY_REV':0,'DISPLAY_REV_NO_UPDATE':1,'PARAM_TEXT_MAX':64,'PICN_HOST_CONTEXT':1,'PICN_NOTIFICATION_BUDGET':8,'MPC_CHUNK_BYTES':196608,'PICN_FACTORY_PROGRAMS':1}),indent=2)+'\n')
 ref=json.loads((B/'reference/DRUMTRACK-REFERENCE.json').read_text())
 (B/'src/drum_notes.h').write_text('/* Local reference-project mapping, not universal hardware discovery. */\nstatic const unsigned char drum_notes[128]={'+','.join(map(str,ref['notes']))+'};\n')
 (B/'Validation/PARAMETERS.json').write_text(json.dumps({'count':len(P),'keys':[p['key'] for p in P]},indent=2))

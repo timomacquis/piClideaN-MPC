@@ -67,9 +67,15 @@ int main(void){
  /* Host notifications: dialog (option list: screen refresh), texts, entries. */
  put(e,"name8",1);char key[64];int seen=0;for(int k=0;k<200;k++){if(mpc_engine_changed(e,key,sizeof key)<=0)break;if(!strcmp(key,"mapping_label"))seen|=1;if(!strcmp(key,"step_label"))seen|=2;if(!strcmp(key,"name7"))seen|=4;}assert(seen==7);
  wait_listing(e,dir,3); /* reopens in the last folder */
- put(e,"name14",1);assert(e->mti_dialog==0);text(e,"name0_display",b);assert(!strcmp(b,"—"));text(e,"step_label",b);assert(!strcmp(b,"MicroTonic pattern (.mtpreset)"));
+ put(e,"name14",1);assert(e->mti_dialog==0);text(e,"name0_display",b);assert(!strcmp(b,"—"));text(e,"step_label",b);assert(!strcmp(b,"Patternarium kit (.mtpreset)"));
  /* Momentary releases and inactive keys never act. */
  memcpy(before,e->lane,sizeof before);put(e,"name15",1);put(e,"name2",1);put(e,"port_label",4);put(e,"name8",0);assert(!memcmp(before,e->lane,sizeof before)&&e->mti_dialog==0);
+ /* Native BANK opener reads as a released trigger and imports a whole kit on file selection. */
+ text(e,"mod_trace1_23",b);assert(!strcmp(b,"0"));
+ put(e,"mod_trace1_23",1);assert(e->mti_dialog==1&&e->bank_import);
+ wait_listing(e,dir,3);
+ put(e,"name2",1);wait_read(e,0,"Imported: Groove (120) / 12 patterns");
+ assert(e->bank_used==4095&&e->bank_current==1&&e->lane[0].f[0]==16&&e->patterns[2].length==24);
  /* Teardown with a read in flight. */
  put(e,"name8",1);mti_nav(e,dir);wait_listing(e,dir,3);put(e,"name2",1);mti_stop(e);done(e);
  unlink(good);unlink(bad);unlink(wav);unlink(slow);rmdir(sub);rmdir(dir);

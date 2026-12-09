@@ -73,9 +73,10 @@ static void mti_say(Engine *e,const char *text){snprintf(e->mti_status,sizeof e-
 static void mti_nav(Engine *e,const char *path){
  MTImportWorker *w=mti_worker(e);if(!w){mti_say(e,"Import unavailable");return;}
  if(strlen(path)>=MTI_PATH||path[0]!='/')return;
- pthread_mutex_lock(&w->lock);snprintf(w->nav_path,MTI_PATH,"%s",path);w->nav_request++;pthread_mutex_unlock(&w->lock);
+ pthread_mutex_lock(&w->lock);snprintf(w->nav_path,MTI_PATH,"%s",path);w->nav_request++;e->mti_read_seen=w->read_request;pthread_mutex_unlock(&w->lock);
 }
 static void mti_choice_name(int c,char *b,int n){if(c<MT_PATTERNS)snprintf(b,n,"%c",'A'+c);else snprintf(b,n,"%c+%c",'A'+c-12,'A'+c-11);}
+static void mti_apply_bank(Engine *e);
 /* Results of the worker: trylock only, never waits. */
 static void mti_poll(Engine *e){
  MTImportWorker *w=e->mti_worker;if(!w||pthread_mutex_trylock(&w->lock))return;
@@ -85,9 +86,20 @@ static void mti_poll(Engine *e){
  if(w->read_done==w->read_request&&w->read_done!=e->mti_read_seen){
   e->mti_read_seen=w->read_done;
   if(e->mti_dialog==1){
-   if(w->read_ok){e->mti_sequence=w->sequence;MTPattern m;int c=e->mti_sequence.active;if(!mt_choice(&e->mti_sequence,c,&m))for(c=0;c<MT_PATTERNS&&!mt_choice(&e->mti_sequence,c,&m);c++);
-    e->mti_choice=c<MT_PATTERNS?c:0;e->mti_dialog=2;snprintf(e->mti_status,sizeof e->mti_status,"Choose a pattern — %s",e->mti_name);}
-   else snprintf(e->mti_status,sizeof e->mti_status,"%s — %s",w->sequence.message,e->mti_name);
+   if(w->read_ok){
+    e->mti_sequence=w->sequence;
+    if(e->bank_import){
+     mti_apply_bank(e);
+     e->mti_dialog=0;e->bank_import=0;
+     if(e->mti_dir[0])snprintf(e->mti_last,sizeof e->mti_last,"%s",e->mti_dir);
+     snprintf(e->mti_status,sizeof e->mti_status,"Imported: %.28s / %d patterns",e->mti_name,e->mti_sequence.usable);
+    }else{
+     MTPattern m;int c=e->mti_sequence.active;
+     if(!mt_choice(&e->mti_sequence,c,&m))for(c=0;c<MT_PATTERNS&&!mt_choice(&e->mti_sequence,c,&m);c++);
+     e->mti_choice=c<MT_PATTERNS?c:0;e->mti_dialog=2;
+     snprintf(e->mti_status,sizeof e->mti_status,"Choose a pattern — %s",e->mti_name);
+    }
+   }else snprintf(e->mti_status,sizeof e->mti_status,"%.80s — %.170s",w->sequence.message,e->mti_name);
    mti_changed(e);}
  }
  pthread_mutex_unlock(&w->lock);
@@ -106,9 +118,48 @@ static void mti_apply(Engine *e,const MTPattern *m){
   e->head[i]=-1;e->ui_offset[i]=0;e->reset_at[i]=-1;variation_changed(e,i);notify_id(e,HOLD_ID+i);
  }
 }
+/* Bank import keeps the host's notes and 09–16, and converts all valid A–L. */
+static void mti_apply_bank(Engine *e){
+ const MTSequence *q=&e->mti_sequence;
+ BankPattern base;
+ if(!e->bank_length){e->bank_length=16;e->bank_rate=2;}
+ bank_capture(e,&base);
+ e->bank_used=e->bank_chain=0;
+ for(int k=0;k<12;k++){
+  const MTPattern *m=&q->pattern[k];if(!m->valid)continue;
+  BankPattern *p=&e->patterns[k];*p=base;p->variation_ready&=0xff00u;
+  p->length=m->steps;p->rate=q->division==0?0:q->division+2;
+  if(q->division==1)p->rate=q->triplet?1:2;
+  if(q->division==2)p->rate=q->triplet?3:4;
+  e->bank_used|=1u<<k;
+  if(k<11&&m->chained&&q->pattern[k+1].valid)e->bank_chain|=1u<<k;
+  for(int i=0;i<8;i++){
+   BankLine *b=&p->line[i];
+   b->f[0]=m->steps;b->f[1]=0;b->f[2]=0;b->f[3]=q->division;
+   b->f[4]=64;b->f[5]=0;b->f[6]=100;
+   b->triplet=q->triplet;b->swing=q->swing;b->fill_rate=q->fill_rate;
+   b->fill=m->fill[i]&m->trig[i];
+   memset(b->values,0,sizeof b->values);memset(b->gates,0,sizeof b->gates);
+   for(int step=0;step<m->steps;step++){
+    int hit=!!(m->trig[i]&(1u<<step));
+    b->values[step][0]=1+hit;
+    if(hit&&(m->acc[i]&(1u<<step)))b->values[step][1]=128;
+   }
+  }
+ }
+ if(!e->bank_used)return;
+ e->bank_current=(e->bank_used&(1u<<q->active))?q->active:__builtin_ctz(e->bank_used);
+ e->bank_pending=0;e->bank_end=0;
+ bank_install(e,&e->patterns[e->bank_current],e->playing?e->lane_next_beat:0);
+ for(int i=0;i<8;i++)e->lane[i].f[12]=!!(q->mutes&(1u<<i));
+ rand_clear(e);e->release_pending=UINT16_MAX;
+ bank_notify(e);changed_all(e);
+}
 static int mti_key(const char *key){for(int i=0;i<8;i++)if(!strcmp(key,mti_buttons[i]))return i;return -1;}
 static int mti_set(Engine *e,const char *key,int v){
  int i,b=mti_key(key);
+ if(!strcmp(key,"mod_trace1_23")){if(v>0){mti_set(e,mti_buttons[MTI_OPEN],v);e->bank_import=1;}return 1;}
+
  if(!strcmp(key,MTI_CHOICE)){if(e->mti_dialog==2&&v>=0&&v<MT_CHOICES&&v!=e->mti_choice){e->mti_choice=v;mti_changed(e);}return 1;}
  if(!strcmp(key,MTI_DIALOG)||!strcmp(key,MTI_FOLDER)||!strcmp(key,MTI_PAGE)||!strcmp(key,MTI_STATUS)||!strcmp(key,MTI_INFO)||!strcmp(key,MTI_LENGTHS))return 1; /* read-only */
  if(parse_suffix(key,"name",8,&i)){
@@ -123,12 +174,19 @@ static int mti_set(Engine *e,const char *key,int v){
  if(b<0)return 0;
  if(v<=0)return 1; /* momentary release */
  switch(b){
-  case MTI_OPEN:rand_clear(e);if(e->dialog){e->dialog=0;changed_dialog(e);}e->mti_dialog=1;mti_nav(e,e->mti_last[0]?e->mti_last:"/media");mti_say(e,"Choose a .mtpreset file");break;
+  case MTI_OPEN:e->bank_import=0;rand_clear(e);if(e->dialog){e->dialog=0;changed_dialog(e);}e->mti_dialog=1;mti_nav(e,e->mti_last[0]?e->mti_last:"/media");mti_say(e,"Choose a Patternarium kit");break;
   case MTI_UP:if(e->mti_dialog==1){char path[MTI_PATH];snprintf(path,sizeof path,"%s",e->mti_dir);char *slash=strrchr(path,'/');if(slash==path)path[1]=0;else if(slash)*slash=0;mti_nav(e,path);}break;
   case MTI_SD:case MTI_DRIVES:if(e->mti_dialog==1)mti_nav(e,b==MTI_SD?"/sdcard":"/media");break;
   case MTI_PREV:case MTI_NEXT:if(e->mti_dialog==1){int next=e->mti_page+(b==MTI_NEXT?1:-1);if(next>=0&&next*8<e->mti_count){e->mti_page=next;mti_changed(e);}}break;
-  case MTI_CLOSE:if(e->mti_dialog){if(e->mti_dialog==1&&e->mti_dir[0])snprintf(e->mti_last,sizeof e->mti_last,"%s",e->mti_dir);e->mti_dialog=0;if(strncmp(e->mti_status,"Imported",8))mti_say(e,"MicroTonic pattern (.mtpreset)");else mti_changed(e);}break;
-  case MTI_CONFIRM:if(e->mti_dialog==2){MTPattern m;char name[8];mti_choice_name(e->mti_choice,name,sizeof name);
+  case MTI_CLOSE:if(e->mti_dialog){if(e->mti_dialog==1&&e->mti_dir[0])snprintf(e->mti_last,sizeof e->mti_last,"%s",e->mti_dir);e->mti_dialog=0;if(strncmp(e->mti_status,"Imported",8))mti_say(e,"Patternarium kit (.mtpreset)");else mti_changed(e);}break;
+  case MTI_CONFIRM:if(e->mti_dialog==2){
+   if(e->bank_import){
+    mti_apply_bank(e);e->mti_dialog=0;e->bank_import=0;
+    if(e->mti_dir[0])snprintf(e->mti_last,sizeof e->mti_last,"%s",e->mti_dir);
+    snprintf(e->mti_status,sizeof e->mti_status,"Imported: %d patterns",e->mti_sequence.usable);
+    mti_changed(e);break;
+   }
+   MTPattern m;char name[8];mti_choice_name(e->mti_choice,name,sizeof name);
    if(!mt_choice(&e->mti_sequence,e->mti_choice,&m)){mti_say(e,"This pattern cannot be imported");break;}
    mti_apply(e,&m);if(e->mti_dir[0])snprintf(e->mti_last,sizeof e->mti_last,"%s",e->mti_dir);e->mti_dialog=0;
    snprintf(e->mti_status,sizeof e->mti_status,"Imported: %s — %s, %d steps",e->mti_name,name,m.steps);mti_changed(e);}
@@ -144,12 +202,13 @@ static int mti_get(Engine *e,const char *key,char *b,int size){
   if(e->mti_dialog!=1||item>=e->mti_count)return snprintf(b,size,"—");
   return snprintf(b,size,"%s%s",e->mti_entries[item].directory?"[DIR] ":"",e->mti_entries[item].name);
  }
+ if(!strcmp(bare,"mod_trace1_23"))return display?-1:snprintf(b,size,"0");
  if(mti_key(bare)>=0)return display?-1:snprintf(b,size,"0");
  if(!strcmp(bare,MTI_DIALOG))return snprintf(b,size,"%d",e->mti_dialog);
  if(!strcmp(bare,MTI_CHOICE))return snprintf(b,size,"%d",e->mti_choice);
  if(!strcmp(bare,MTI_FOLDER))return snprintf(b,size,"%s",e->mti_dir[0]?e->mti_dir:"...");
  if(!strcmp(bare,MTI_PAGE))return snprintf(b,size,"%d / %d%s",e->mti_page+1,e->mti_count?(e->mti_count+7)/8:1,e->mti_overflow?" (first 256)":"");
- if(!strcmp(bare,MTI_STATUS))return snprintf(b,size,"%s",e->mti_status[0]?e->mti_status:"MicroTonic pattern (.mtpreset)");
+ if(!strcmp(bare,MTI_STATUS))return snprintf(b,size,"%s",e->mti_status[0]?e->mti_status:"Patternarium kit (.mtpreset)");
  if(!strcmp(bare,MTI_INFO)){MTPattern m;char name[8];mti_choice_name(e->mti_choice,name,sizeof name);static const char *rates[]={"1/32","1/16","1/8","1/4","1/2"};const MTSequence *sq=&e->mti_sequence;char groove[48];
   snprintf(groove,sizeof groove,"%s%s — swing %.1f%% — fill %.2fx",rates[sq->division],sq->triplet?"T":"",sq->swing/10.,sq->fill_rate/100.); /* < 64 octets (PARAM_TEXT_MAX) */
   if(e->mti_dialog!=2)return snprintf(b,size,"%s","");

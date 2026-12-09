@@ -1,32 +1,40 @@
 # πClideaN — Mode d’emploi
 
-Version 1.4.3
+Version 1.5.1
 
-Captures réelles de la Force, interface claire 1.4.3.
+Captures réelles de la Force, interface « façade » 1.5.1. [Mode d’emploi PDF](manuals/1.5.1/piClideaN-1.5.1-Mode-emploi-FR.pdf) · [English manual](USER-MANUAL.md).
 
 ## 1. Principe
 
 πClideaN est un instrument MIDI : il ne produit aucun son. Il pilote un synthétiseur, un instrument de batterie ou une piste de samples via sa sortie MIDI dédiée.
 
-C'est un séquenceur hybride qui associe génération euclidienne, édition pas à pas, parameter locks, randomisation sélective et probabilités. 
+C'est un séquenceur hybride qui associe génération euclidienne, édition pas à pas, accents, roulements, réglages par pas, randomisation sélective et probabilités.
 Mais également l’autorotation, les différents sens de lecture, et la modulation par LFO, permettent de faire évoluer les motifs et leurs déclenchements.
 
-Ses seize pistes possèdent chacune une longueur de motif et une division rythmique indépendantes. 
+Ses seize lignes possèdent chacune une longueur de motif, une division rythmique et un groove indépendants.
 Elles peuvent ainsi boucler sur des durées différentes tout en restant synchronisées au tempo, créant des polymètres et des décalages rythmiques évolutifs.
 
 Six onglets : BANK, PATTERN, MOD, 01 - 08, 09 - 16 et CONFIG.
 
-**A01–A16** sélectionnent un pattern, autrement dit une ligne.
-
-La sélection est indiquée sur le bouton de la ligne.
+Les pads **A01–A16** sélectionnent une ligne. La ligne choisie est rappelée par le gros pad à gauche de PATTERN et par le titre LANE.
 
 ## BANK
 
-Douze emplacements de patterns (A–L). IMPORT KIT ouvre la collection Patternarium. Les commandes COPY PAT, PASTE PAT et CLEAR PAT sont disponibles.
+![BANK](images/1.5.1/bank.png)
 
-![BANK](images/Remote%20Screen%202026-12-07%2018.31.22.png)
+Un preset contient une banque de douze **motifs A–L**. Chaque motif mémorise l’état complet des seize lignes.
 
-![IMPORT KIT](images/Remote%20Screen%202026-12-07%2018.31.48.png)
+À l’arrêt, touche une lettre pour rappeler le motif. En lecture, il attend la fin du motif courant et son voyant clignote en orange. Les petits boutons **>** chaînent les motifs voisins.
+
+**LENGTH** et **STEP RATE** donnent la longueur et la division de référence aux seize lignes.
+
+**SWING** et **FILL RATE** sont les réglages du motif : tourner le potard donne la même valeur aux seize lignes. **MIXED** signale que des lignes ont reçu leur propre valeur sur leur page (voir 01 - 08 / 09 - 16). C’est la dernière valeur touchée qui compte.
+
+**MASTER** atténue les vélocités MIDI de 100 % à 0 %. **COPY PATTERN**, **PASTE PATTERN** et **CLEAR PATTERN** copient, collent ou effacent un motif.
+
+**IMPORT KIT** ouvre la collection Patternarium.
+
+![IMPORT KIT](images/1.5.1/import.png)
 
 ## 2. Connecter une cible
 
@@ -50,25 +58,23 @@ Lance le transport de l’hôte. πClideaN suit son tempo, sa position et ses bo
 
 Utilise des notes distinctes pour les sons indépendants et évite de recevoir deux fois la même sortie.
 
-## 3. PATTERN — LINE
+## 3. PATTERN — construire une ligne
 
-![PATTERN LINE](images/Remote%20Screen%202026-12-07%2018.32.36.png)
+![PATTERN](images/1.5.1/trig.png)
 
-Choisis **A01–A16**, puis **LINE**. Construis un motif et donne son caractère à toute la ligne.
+Touche un pad **A01–A16**. Le haut de la page règle toute la ligne, la grille montre ses 32 pas.
 
 ### Dessiner le rythme
 
 La rangée STEPS construit le motif :
 
-**STEPS** choisit sa longueur : 1–32 pas.
+**LENGTH** choisit sa longueur : 1–32 pas.
 
-**HITS** répartit 0–STEPS frappes sur cette longueur.
+**HITS** répartit 0–LENGTH frappes sur cette longueur.
 
 **ROTATE** déplace le motif généré autour de son cycle.
 
-**DIVISION** donne la durée de chaque pas : 1/32, 1/16T, 1/16, 1/8T, 1/8, 1/4 ou 1/2 note (T = triolet, depuis 1.4.2 : la Q-Link DIVISION parcourt les sept valeurs).
-
-**Import Patternarium (BANK → IMPORT KIT)** : depuis 1.4.2, le motif importé joue comme dans Microtonic — vélocité 64 (127 sur les accents), **swing** et **roulements FILL** du fichier (⌈FILL RATE⌉ coups par pas, de plus en plus faibles), et les fichiers en triolets (1/8T, 1/16T) sont acceptés. Swing, FILL RATE et pas FILL sont gardés avec le projet ; ils ne se règlent pas encore à la main.
+**DIVISION** donne la durée de chaque pas : 1/32, 1/16T, 1/16, 1/8T, 1/8, 1/4 ou 1/2 note (T = triolet).
 
 Essaie des longueurs et divisions différentes entre les lignes pour entendre leurs cycles se croiser et se décaler.
 
@@ -76,15 +82,15 @@ Les déclenchements manuels prennent la priorité sur le motif généré. Les do
 
 ### Donner de l’expression
 
-La rangée LINE façonne le jeu de la ligne :
+La rangée LANE façonne le jeu de la ligne :
 
 **VELOCITY** règle la force des frappes : 1–127.
 
-**PROBABILITY** laisse une chance aux silences : 0–100 % de probabilité de jouer le groupe, ratchets compris.
+**PROBABILITY** laisse une chance aux silences : 0–100 % de probabilité de jouer, roulement compris.
 
-**HUMANIZE** fait varier la vélocité jusqu’à l’écart choisi : 0–50, une fois par groupe.
+**HUMANIZE** fait varier la vélocité jusqu’à l’écart choisi : 0–50, une fois par pas.
 
-**GATE** règle la tenue des notes : 10–95 % du pas ou de la subdivision de ratchet. Il agit en mode GATE ; voir CONFIG pour HOLD.
+**GATE** règle la tenue des notes : 10–95 % du pas. Il agit en mode GATE ; voir CONFIG pour HOLD.
 
 ### Jouer avec la ligne
 
@@ -92,59 +98,79 @@ La rangée LINE façonne le jeu de la ligne :
 
 **SOLO** permet d’écouter une ou plusieurs lignes ensemble. Mute reste prioritaire.
 
+**PLAYHEAD** et **AUTO ROT** de la ligne sont aussi sur cette page (détails dans 01 - 08 / 09 - 16).
 
+## 4. TRIG, ACCENT, FILL, SELECT — travailler un pas
 
-**1/2** ralentit la ligne.
+![ACCENT](images/1.5.1/accent.png)
 
-**x2** l’accélère.
+Les quatre outils sous les potards décident de ce que fait un appui sur un pas.
 
-Ces deux commandes parcourent les divisions rythmiques disponibles.
+**TRIG** ajoute ou retire une frappe.
+
+**ACCENT** pose ou retire un accent : la frappe joue à la vélocité 127 et une **barre claire** apparaît en haut du pas. Sur un pas vide, la frappe est créée avec son accent.
+
+**FILL** pose ou retire un roulement, montré par **deux points**. Le pas rejoue sa note plusieurs fois, au **FILL RATE** de la ligne (de 2 à 8 coups par pas), de plus en plus faibles. Sur un pas vide, la frappe est créée. Un roulement ne joue que sur un pas qui a une frappe.
+
+**SELECT** choisit un pas sans le modifier. Son cadre devient orange et le haut de l’écran lui appartient :
+
+![SELECT](images/1.5.1/select.png)
+
+**STEP** choisit le pas (Q1).
+
+**VELOCITY** remplace sa vélocité de ligne : 1–127.
+
+**PROBABILITY** remplace sa probabilité de ligne : 0–100 %. Les deux probabilités ne sont pas multipliées.
+
+**GATE** fixe sa durée : 10–95 % du pas. HOLD garde la priorité.
+
+Un réglage propre au pas allume un **point orange** sur son potard et en bas à droite du pas. Un accent ne compte pas comme réglage : il se voit déjà par sa barre.
+
+**CLEAR STEP** efface les réglages du pas et garde la frappe, l’accent et le roulement.
+
+Les modifications sont immédiates, sans annulation.
+
+## 5. RAND, VAR et RDM 8
 
 ### RAND sélectif
 
-![RAND](images/Remote%20Screen%202026-12-07%2018.33.24.png)
-
 Garde ce qui te plaît. Laisse le hasard explorer le reste.
 
-Un premier appui sur **RAND** ouvre la sélection. Le bouton devient vert et italique, avec un petit point blanc.
+Un premier appui sur **RAND** ouvre la sélection. Le bouton passe au vert.
 
-Touche les paramètres à faire varier. Ils passent au **vert** ; leurs valeurs restent inchangées pour le moment.
+Touche les potards à faire varier. Ils passent au **vert** ; leurs valeurs restent inchangées pour le moment.
 
 Un second appui sur **RAND** applique le tirage. Seuls les paramètres sélectionnés changent, puis la sélection se ferme.
 
-Les huit contrôles sont disponibles, dans les rangées LINE et STEPS. L’illustration sélectionne **HITS et ROTATE**.
+Les huit potards de la ligne sont disponibles. Sans sélection, rien ne change. Changer de ligne ou d’outil annule la sélection. Les Q-Links sont en pause pendant celle-ci.
 
-Sans sélection, rien ne change. Changer de ligne ou de mode LINE/EDIT annule la sélection.
-
-Q-Links, 1/2 et x2 sont en pause pendant celle-ci.
-
-Un nouveau Steps respecte Hits et Rotate non sélectionnés. Si RAND change Steps, Hits ou Rotate, les déclenchements manuels sont effacés ; l’expression par pas reste conservée.
+Un nouveau LENGTH respecte HITS et ROTATE non sélectionnés. Si RAND change LENGTH, HITS ou ROTATE, les déclenchements manuels sont effacés ; accents, roulements et réglages de pas restent à leur numéro de pas.
 
 Un tirage peut redonner la même valeur.
 
-RAND, ALTER et RDM 8 limitent les pas actifs générés à **75 % de la longueur de chaque ligne**, arrondis vers le bas (12/16, 24/32). L’édition manuelle reste libre. RAND sélectif conserve les paramètres non sélectionnés ; si le plafond est impossible à respecter, la ligne reste intacte et la sélection se ferme. Une ligne générée d’un seul pas est silencieuse. Cette limite ne réduit ni les répétitions ratchet ni les déclenchements LFO indépendants.
+RAND, ALTER et RDM 8 limitent les pas actifs générés à **75 % de la longueur de chaque ligne**, arrondis vers le bas (12/16, 24/32). L’édition manuelle reste libre. Si le plafond est impossible à respecter, la ligne reste intacte et la sélection se ferme. Une ligne générée d’un seul pas est silencieuse.
 
 ### ALTER et A/B — faire évoluer une ligne
 
+![VARIATIONS](images/1.5.1/pc-variations.png)
 
+*Aperçu PC du panneau.*
 
-Touche **VAR** pour ouvrir VARIATIONS. **RAND** conserve la sélection des paramètres puis l’application au deuxième appui ; aucun appui long n’est nécessaire.
+Touche **VAR** pour ouvrir VARIATIONS.
 
-Choisis **STEPS, HITS, ROTATE et/ou DIVISION**, puis **LIGHT, MEDIUM ou FREE** pour doser les changements. Touche **ALTER** : une recherche guidée compare la proximité du motif, ses appuis, sa densité et ses respirations.
+Choisis **LENGTH, HITS, ROTATE et/ou DIVISION**, puis **LIGHT, MEDIUM ou FREE** pour doser les changements. Touche **ALTER** : une recherche guidée compare la proximité du motif, ses appuis, sa densité et ses respirations.
 
-**A / B** choisit l’une des deux versions rythmiques de la ligne sélectionnée. Au premier usage, elles sont identiques. Tes modifications appartiennent à la version choisie.
+**VERSION A / B**, sur la page comme dans le panneau, choisit l’une des deux versions rythmiques de la ligne sélectionnée. Au premier usage, elles sont identiques. Tes modifications appartiennent à la version choisie.
 
-**COPY A → B** remplace B par A et sélectionne B. Une façon simple de préparer une copie de départ.
+**COPY A > B** remplace B par A et sélectionne B. Une façon simple de préparer une copie de départ.
 
 Depuis **A**, **ALTER** garde A et prépare son résultat dans B. Depuis **B**, un nouvel ALTER développe B en conservant A. **CLOSE** revient à PATTERN en gardant la version sélectionnée active.
 
 **LIGHT** reste proche du motif de départ. **MEDIUM** autorise davantage de changement. **FREE** explore plus largement, en respectant les paramètres protégés et la densité maximale. Ce n’est pas une remise à zéro sans contraintes.
 
-La capture prépare une variation de **HITS seulement**, en FREE. L’aperçu de 32 pas conserve les couleurs des frappes, des locks et des pas inutilisés.
-
 Le passage A/B est immédiat : il n’attend pas la mesure suivante. Les notes tenues par cette ligne sont relâchées.
 
-A/B conserve rythme et personnalisations par pas. Notes, paramètres LINE, MUTE/SOLO, HOLD, parcours et MOD restent communs. Les personnalisations restent à leur numéro de pas, même lorsqu’un raccourcissement les masque. Une variation incompatible avec les protections ou la densité laisse la ligne intacte.
+A/B conserve rythme, accents, roulements et réglages par pas. Notes, paramètres de ligne, MUTE/SOLO, HOLD, parcours et MOD restent communs. Une variation incompatible avec les protections ou la densité laisse la ligne intacte.
 
 ### RDM 8 — construire huit motifs ensemble
 
@@ -160,61 +186,17 @@ Les **MUTE**, les **hauteurs MIDI** et la **gamme appliquée** restent conservé
 
 Pour démarrer : génère huit lignes avec RDM 8, garde les lignes indésirables mutées, puis développe une ligne à la fois avec VAR.
 
-## 4. PATTERN — EDIT
+## 6. MOD — deux LFO par emplacement
 
-![EDIT](images/Remote%20Screen%202026-12-07%2018.34.31.png)
-
-Donne son propre caractère à une frappe.
-
-
-Choisis **EDIT**, puis un pas. La rangée **STEP** lui appartient maintenant.
-
-**VELOCITY** remplace sa vélocité de ligne : 1–127.
-
-**PROBABILITY** remplace sa probabilité de ligne : 0–100 %. Les deux probabilités ne sont pas multipliées.
-
-**RATCHET** transforme le pas en 1–8 frappes régulièrement espacées.
-
-**DECAY** façonne leur vélocité : 0–150 % de la répétition précédente. À 100, elles restent égales ; en dessous, elles s’atténuent ; au-dessus, elles montent, dans la limite de 127.
-
-À DECAY 0, seule la première frappe joue. Avec une seule frappe, Decay n’a aucun effet.
-
-Sans personnalisation, vélocité et probabilité suivent la ligne ; ratchet vaut 1 et decay 100.
-
-**GATE**, en haut à droite dans EDIT, verrouille la durée du pas sélectionné : 10–95 % du pas ou de chaque subdivision ratchet. Sans lock, il hérite du GATE de LINE. HOLD garde la priorité ; revenir en GATE retrouve les durées enregistrées.
-
-Tout l’encart du contrôle devient **violet** lorsqu’un lock est enregistré sur le pas. Les autres références LINE de la rangée supérieure restent en lecture seule. ERASE en SELECT efface les locks d’expression du pas, GATE compris ; en DRAW, il retire le déclenchement.
-
-### Sélectionner, dessiner, effacer
-
-**SELECT** explore un pas sans changer son déclenchement.
-
-**DRAW** active ou désactive le déclenchement touché.
-
-Modifier l’expression seule ne crée pas de note.
-
-**ERASE** suit ton mode d’édition :
-
-- En SELECT, efface l’expression personnalisée et conserve le déclenchement.
-- En DRAW, retire le déclenchement et conserve son expression.
-
-Les modifications sont immédiates, sans annulation.
-
-En EDIT, VELOCITY, PROBABILITY et HUMANIZE restent des références de ligne grisées. Le GATE supérieur agit sur le pas sélectionné. Reviens en LINE pour modifier les valeurs générales.
-
-## 5. MOD — deux LFO par emplacement
-
-![MOD](images/Remote%20Screen%202026-12-07%2018.36.54.png)
+![MOD](images/1.5.1/mod.png)
 
 Ajoute du mouvement à une ligne, ou laisse une forme d’onde créer ses propres déclenchements.
 
-Choisis **MOD 1–MOD 4**, puis affecte un **PAD** dans le panneau de sélection.
+Choisis **MOD 1–MOD 4**, puis affecte une ligne avec **LANE**.
 
-Chaque ligne peut utiliser un emplacement. Par défaut, tous les emplacements sont sur **NONE** et les LFO sur **OFF**.
+Chaque ligne peut utiliser un emplacement. Par défaut, tous les emplacements sont sur **NONE** et les LFO sur **OFF**. Un point orange sur un pad de ligne signale une ligne modulée.
 
 La sélection MOD ne change pas la ligne choisie dans PATTERN.
-
-Pour entendre le routage illustré, affecte une ligne et active les LFO concernés. La capture prépare BOUNCE → NOTE ON et LFO 2 → LFO 1 DEPTH, avec les LFO encore sur OFF.
 
 ### Construire le mouvement
 
@@ -226,7 +208,7 @@ Sine, Triangle, Ramp Up, Ramp Down, Square, Sample & Hold, Random Smooth, Free C
 
 **SYNC** cale son cycle sur le tempo : de 1/16 de note à 4 mesures.
 
-**HZ** règle sa fréquence indépendamment : 0,05–20 Hz.
+Sans SYNC, règle sa fréquence indépendamment : 0,05–20 Hz.
 
 **DEPTH** dose la modulation : −100 à +100. Les valeurs négatives l’inversent.
 
@@ -236,7 +218,9 @@ En **FREE CURVE**, dessine ta propre forme avec huit sliders.
 
 Choisis une **DESTINATION** :
 
-NONE, Velocity, Probability, Humanize, Gate, Ratchet, Decay ou Note On.
+NONE, Velocity, Probability, Humanize, Gate, **Fill Rate** ou Note On.
+
+**FILL RATE** fait varier la vitesse des roulements de la ligne, entre 2 et 8 coups par pas.
 
 La modulation des paramètres agit sur la lecture. Les valeurs enregistrées dans tes lignes et tes pas restent intactes.
 
@@ -247,8 +231,6 @@ Choisis **LFO 2 RATE, DEPTH ou OFFSET** comme destination du LFO 1, ou l’inver
 Une forme fait alors évoluer l’autre : par exemple, Random Walk fait varier la profondeur d’un LFO qui déclenche des notes.
 
 Les réglages enregistrés restent intacts. Si les deux LFO se modulent mutuellement, le calcul utilise la valeur précédente et reste borné.
-
-La destination chaînée apparaît en violet ; un petit point repère le paramètre modulé. MIX reste un réglage distinct du chaînage.
 
 ### Mélanger les deux formes
 
@@ -262,7 +244,7 @@ Chaque LFO garde sa destination. Une source activée sur NONE peut toujours alim
 
 ### Laisser le LFO lancer les notes
 
-Choisis **NOTE ON**, puis règle **THRESHOLD** :
+Choisis **NOTE ON**, puis règle le seuil en glissant sur le graphe :
 
 Un franchissement montant du seuil lance une note.
 
@@ -274,59 +256,45 @@ Le séquenceur continue d’avancer, puis reprend au prochain déclenchement nor
 
 ### Lire les courbes
 
-Les aperçus montrent **quatre mesures** au tempo courant. Ils restent fixes jusqu’à la modification d’un réglage concerné.
+Les aperçus montrent **quatre mesures** au tempo courant.
 
-Le pointillé ambré marque le seuil. Chaque courbe montre sa source ; les franchissements réels dépendent du mélange.
-
-Les formes aléatoires montrent un exemple, pas la prochaine suite jouée. Les ondes périodiques très rapides peuvent apparaître en bande d’amplitude ; les formes aléatoires conservent une trajectoire.
+Les formes aléatoires montrent un exemple, pas la prochaine suite jouée.
 
 OFF et les lignes inaudibles suspendent la phase. La reprise conserve cette phase sans lancer immédiatement une note déjà au-dessus du seuil.
 
-Réaffecter un PAD libère sa précédente note LFO.
+Réaffecter une ligne libère sa précédente note LFO.
 
-## 6. État Mute et activité des lignes
+## 7. Repères visuels
 
+Suis le rythme en regardant **A01–A16** : un pad s’éclaire lorsqu’une note de sa ligne part. Lignes mutées, exclues du solo, silences et frappes rejetées par probabilité ne s’éclairent pas. Ce retour représente l’activité MIDI, pas une mesure du son.
 
+Les pads des lignes mutées sont pâles. Les sélectionner ne les démute pas.
 
-Suis le rythme en regardant **A01–A16**.
+**Pas coloré :** frappe, dans la couleur de sa ligne.
 
+**Barre claire en haut du pas :** accent.
 
+**Deux points :** roulement FILL.
 
-Lignes mutées, exclues du solo, silences et frappes rejetées par probabilité ne pulsent pas. Une impulsion dure environ 140 ms ; les ratchets rapides peuvent fusionner visuellement.
+**Point orange en bas à droite :** réglage propre au pas.
 
-HOLD signale les redéclenchements, pas toute la tenue. Ce retour représente l’activité MIDI, pas une mesure du son.
+**Cadre sombre :** tête de lecture.
 
-Les boutons des lignes mutées sont atténués. Les sélectionner ne les démute pas ; leur contour de sélection reste visible. L’exclusion par Solo seule ne les grise pas.
+**Cadre orange :** pas choisi en SELECT.
 
-### Les couleurs en un regard
+**Bouton bleu :** mode ou état actif. **Vert :** sélection RAND, AUTO ROT, APPLY en attente.
 
-**Pas rouge :** déclenchement actif.
+## 8. 01 - 08 / 09 - 16 — lecture, rotation et groove
 
-**Pas violet :** expression personnalisée. Un silence violet reste silencieux.
+![01–08](images/1.5.1/lignes-autorot.png)
 
-**Contour de sélection :** pas sélectionné.
+Prends du recul et regarde huit lignes jouer ensemble, avec leurs accents et leurs roulements.
 
-**Contour orange interne :** tête de lecture.
-
-**Bouton ambré :** mode ou état actif.
-
-**Vert :** sélection RAND.
-
-Un encart de paramètre violet indique un lock du pas sélectionné. Le pas devient violet lorsqu’il possède des locks ; son petit point reste un indicateur complémentaire. Sur un bouton de ligne, il indique une destination de modulation activée.
-
-## 7. 01 - 08 / 09 - 16 — lecture et rotation
-
-![01–08](images/Remote%20Screen%202026-12-07%2018.38.34.png)
-
-Prends du recul et regarde huit lignes jouer ensemble.
-
-Sélectionne une ligne pour travailler avec ses commandes à droite. **M** et **S** agissent sur leur propre rangée.
-
-Chaque aperçu montre 32 pas. Les motifs mutés restent visibles ; un contour clair marque la lecture sans cacher la couleur du pas.
+Touche un pad pour travailler la ligne avec les commandes de droite. **M** et **S** agissent sur leur propre rangée.
 
 ### Changer de direction
 
-Touche **MODE** pour ouvrir le panneau des parcours. Choisis un mode : il s’applique et le panneau se ferme. **CANCEL** conserve le mode courant.
+Touche **PLAYHEAD** pour ouvrir le panneau des parcours. Choisis un mode : il s’applique et le panneau se ferme. **CLOSE** conserve le mode courant.
 
 **FWD / REV :** avance ou recule.
 
@@ -338,60 +306,65 @@ Touche **MODE** pour ouvrir le panneau des parcours. Choisis un mode : il s’ap
 
 ### Faire tourner le motif
 
-Passe **AUTO ROTATE sur ON**.
+Active **AUTO ROT**.
 
-**SHIFT / STEPS** choisit le déplacement : −8 à +8 pas. Une valeur négative tourne dans l’autre sens.
+**SHIFT** choisit le déplacement : −8 à +8 pas. Une valeur négative tourne dans l’autre sens.
 
-**EVERY / CYCLES** choisit l’intervalle : 1–16 cycles de ligne. Par exemple, SHIFT / STEPS 1 et EVERY / CYCLES 2 déplacent le motif d’un pas tous les deux cycles complets de la ligne.
+**EVERY** choisit l’intervalle : 1–16 cycles de ligne. Par exemple, SHIFT 1 et EVERY 2 déplacent le motif d’un pas tous les deux cycles complets de la ligne.
 
-Le cycle dépend du parcours, pas nécessairement d’une mesure hôte. Les expressions suivent leur déclenchement ; la sélection suit ses données.
+Le cycle dépend du parcours, pas nécessairement d’une mesure hôte. Accents, roulements et réglages de pas suivent leur frappe.
 
-**RESET PHASE** demande une remise en phase à la prochaine frontière de pas en lecture.
+**SHIFTED** et **CYCLE** affichent la rotation cumulée et le cycle courant. **RESET PHASE** demande une remise en phase à la prochaine frontière de pas en lecture.
 
-Les petits compteurs **SHIFT** et **CYCLE** affichent la rotation cumulée et le cycle courant.
+### Donner son groove à la ligne
 
+Le bloc **GROOVE** règle la ligne choisie :
 
-## 8. CONFIG — notes MIDI et GATE / HOLD
+**SWING** : 0–100 %. Les pas impairs sont retardés.
 
-![CONFIG](images/Remote%20Screen%202026-12-07%2018.38.56.png)
+**FILL RATE** : 2.00 x à 8.00 x, la vitesse des roulements de cette ligne.
+
+C’est la dernière valeur touchée qui compte : un réglage sur BANK remet toutes les lignes à la même valeur, et BANK affiche **MIXED** tant que les lignes diffèrent.
+
+## 9. CONFIG — notes MIDI et GATE / HOLD
+
+![CONFIG](images/1.5.1/config.png)
 
 Associe un son à chaque ligne, puis choisis la tenue de ses notes.
 
 **MIDI NOTE** règle la note émise : 0–127, avec son nom selon la convention Force, par exemple **36 · C1**.
 
-La vue générale utilise **DRUM**, avec les notes 36–51. La seconde capture montre un changement de gamme préparé, encore en attente de validation.
+La vue générale utilise **DRUM**, avec les notes 36–51. Touche **GATE / HOLD** à côté d’une ligne pour changer sa tenue. La capture montre HOLD sur A01, A02 et A05 ; les autres lignes utilisent GATE.
 
 ### Jouer une gamme
 
-![SCALE](images/Remote%20Screen%202026-12-07%2018.39.30.png)
+![SCALE](images/1.5.1/config-gamme.png)
 
-**SCALES** ouvre le panneau des gammes. Choisis **DRUM**, une gamme ou un mode.
+La liste **SCALE** ouvre le panneau des gammes. Choisis **DRUM**, une gamme ou un mode.
 
 **START** choisit la note de départ complète : tonique et octave.
 
-Le champ **SCALES** ou **START** modifié devient vert, ainsi que **APPLY**. Seul le champ changé est surligné. Les hauteurs ne changent pas avant APPLY.
+Le champ modifié devient vert, ainsi que **APPLY**. Les hauteurs ne changent pas avant APPLY.
 
-Ici, **Locrian mode** est préparé à partir de **36 · C1**, mais les seize notes affichent encore l’affectation DRUM. APPLY répartirait les notes de la gamme dans l’ordre ascendant ; choisir une gamme seul ne modifie pas le jeu.
+Ici, **Dorian mode** est préparé à partir de **36 · C1**, mais les seize notes affichent encore l’affectation DRUM. APPLY répartirait les notes de la gamme dans l’ordre ascendant ; choisir une gamme seul ne modifie pas le jeu.
 
-**RESET** rétablit DRUM, notes 36–51, sans modifier les rythmes, les personnalisations de pas ni GATE/HOLD.
+**RESET** rétablit DRUM, notes 36–51, sans modifier les rythmes, les accents, les roulements, les réglages de pas ni GATE/HOLD.
 
 Si les seize notes dépassent la plage MIDI, baisse START avant d’appliquer.
 
-Touche **GATE / HOLD** à côté d’une ligne pour changer sa tenue. La vue générale montre HOLD sur A02 et A06 ; les autres lignes utilisent GATE.
-
 ### Des frappes courtes : GATE
 
-Le bouton **GATE** sombre utilise la durée de note réglée dans PATTERN.
+**GATE** utilise la durée de note réglée dans PATTERN.
 
-À 120 BPM et en 1/16, un pas dure 125 ms. GATE 50 tient 62,5 ms ; avec ratchet 4, chaque répétition tient environ 15,6 ms.
+À 120 BPM et en 1/16, un pas dure 125 ms. GATE 50 tient 62,5 ms. Dans un roulement, chaque frappe est raccourcie pour ne pas chevaucher la suivante.
 
 Les retours normaux de boucle hôte préservent les cycles indépendants et les tenues. Stop ou un déplacement volontaire du transport sont des actions distinctes.
 
 ### Laisser continuer : HOLD
 
-Le bouton **HOLD** ambré garde la note tenue jusqu’au prochain déclenchement effectif de la ligne. L’ancienne note est relâchée avant le départ de la suivante.
+**HOLD** garde la note tenue jusqu’au prochain déclenchement effectif de la ligne. L’ancienne note est relâchée avant le départ de la suivante.
 
-Silences et frappes rejetées par probabilité laissent la note continuer. Les ratchets redéclenchent ; la dernière répétition reste tenue.
+Silences et frappes rejetées par probabilité laissent la note continuer. Les roulements redéclenchent ; la dernière répétition reste tenue.
 
 Le pourcentage Gate reste mémorisé mais inactif en HOLD.
 
@@ -409,68 +382,56 @@ Règle **COUNT-IN** comme le décompte de MPC :
 - **RECORD** : attendre au départ de l’enregistrement.
 - **RECORD + PLAY** : attendre au départ de la lecture ou de l’enregistrement.
 
-Ce réglage n’active ni le métronome ni le décompte de MPC. Il indique à πClideaN quand retenir les notes des motifs et des LFO. Une limite de sécurité de huit temps évite une attente indéfinie si les réglages diffèrent. L’exemple affiche RECORD + PLAY.
+Ce réglage n’active ni le métronome ni le décompte de MPC. Il indique à πClideaN quand retenir les notes des motifs et des LFO. Une limite de sécurité de huit temps évite une attente indéfinie si les réglages diffèrent.
 
-## 9. Q-Links et automatisation
+## 10. Q-Links et automatisation
 
 Prends les Q-Links pour jouer directement avec les réglages.
 
-Dans PATTERN en **LINE** :
+| Page | Q-Links |
+| --- | --- |
+| BANK | Length · Step Rate · Swing · Fill Rate · Master |
+| PATTERN · TRIG / ACCENT / FILL | Q1–Q4 Velocity, Probability, Humanize, Gate · Q5–Q8 Length, Hits, Rotate, Division |
+| PATTERN · SELECT | Q1 Step · Q2 Velocity · Q3 Probability · Q4 Gate du pas |
+| MOD | Q1–Q4 Depth, Offset, Phase, Threshold du LFO 1 · Q5–Q8 les mêmes pour le LFO 2 |
+| 01 - 08 / 09 - 16 | Ligne · Shift · Every · Swing · Fill Rate |
 
-- Q1–Q4 : Velocity, Probability, Humanize, Gate.
-- Q5–Q8 : Steps, Hits, Rotate, Division.
+CONFIG utilise le tactile et la molette. Le contour de focus indique ce que la molette va modifier.
 
-En **EDIT** :
-
-- Q1–Q3 : références LINE en lecture seule.
-- **Q4 : GATE du pas sélectionné.**
-- Q5–Q8 : Velocity, Probability, Ratchet, Decay du pas.
-
-Dans **MOD** :
-
-- Q1–Q4 : Depth, Offset, Phase, Threshold du LFO 1.
-- Q5–Q8 : mêmes réglages du LFO 2. MIX possède son potentiomètre.
-
-Les pages de pistes exposent la sélection et les réglages de parcours/rotation. CONFIG utilise le tactile et la molette.
-
-Le contour de focus indique ce que la molette va modifier.
-
-Pour l’automatisation hôte, utilise les paramètres propres aux lignes et aux pas. Les alias contextuels dépendent de la sélection.
-
-L’automatisation de ligne continue en EDIT. Celle des pas vise leurs données sources, qui peuvent se déplacer par rotation.
+Pour l’automatisation hôte, utilise les paramètres propres aux lignes et aux pas. Les alias contextuels dépendent de la sélection. L’automatisation des pas vise leurs données sources, qui peuvent se déplacer par rotation.
 
 L’automatisation hôte est distincte de l’entrée CC MIDI : le plugin n’enregistre ni ne rejoue les CC.
 
-## 10. Presets, projets et lecture
+## 11. Presets, projets et lecture
 
 Pars de **INIT** pour obtenir seize lignes silencieuses et les notes par défaut, puis ajoute des frappes ou utilise RDM 8.
 
-Le menu natif **PRESET** propose aussi, après INIT, les 150 kits Patternarium de πToniC, dans le même ordre et sous les mêmes noms : chacun place sur les lignes 1 à 8 le motif A+B du kit (jusqu’à 32 pas), les lignes 9 à 16 restent celles d’INIT. Charger un preset remplace les réglages courants de l’instrument.
+Le menu natif **PRESET** propose aussi, après INIT, les 150 kits Patternarium de πToniC, dans le même ordre et sous les mêmes noms. Charger un preset remplace les réglages courants de l’instrument.
+
+**IMPORT KIT** (BANK) charge les motifs A–L d’un fichier `.mtpreset` et leurs enchaînements sur les lignes 01–08, avec leurs accents, leurs roulements FILL, leur swing et leurs triolets. Une frappe importée joue à 64, un accent à 127. Les accents et roulements importés se modifient ensuite avec ACCENT et FILL.
 
 Tu tiens un rythme qui te plaît ? Sauve ton propre preset depuis le menu natif de l’hôte, ou **sauvegarde le projet**.
 
-L’état sauvegardé conserve les deux variantes A/B, motifs, expressions par pas, notes MIDI, gamme appliquée, GATE/HOLD, COUNT-IN, parcours et les quatre emplacements MOD.
+L’état sauvegardé conserve les motifs A–L, les deux variantes A/B, accents, roulements, réglages par pas, groove de chaque ligne, notes MIDI, gamme appliquée, GATE/HOLD, COUNT-IN, parcours et les quatre emplacements MOD.
 
-La 1.3.4 a introduit une extension d’état A/B. Son extension A/B ne peut pas être lue par les anciens moteurs : conserve les projets originaux pour pouvoir y revenir.
+**Depuis la 1.5.1**, RATCHET et DECAY sont retirés, au profit des roulements FILL. Un ancien projet s’ouvre tel quel : un ratchet y rejoue comme un roulement, au FILL RATE de sa ligne, et DECAY est ignoré. Le pas est converti dès qu’on le modifie.
+
+La 1.3.4 a introduit une extension d’état A/B, que les moteurs plus anciens ne savent pas lire : conserve les projets originaux pour pouvoir y revenir.
 
 Les notes tenues et les phases LFO de lecture ne sont pas sauvegardées. Stop relâche les notes détenues.
 
-πClideaN ne crée pas de clips natifs, ne pilote pas les LED des pads physiques et ne produit aucun audio. Les limites d’ordonnancement sont décrites dans la documentation moteur.
+πClideaN ne crée pas de clips natifs, ne pilote pas les LED des pads physiques et ne produit aucun audio.
 
 ### Préférences rythmiques
 
 ALTER et RDM 8 utilisent des préférences compactes extraites de Groove MIDI Dataset : espacements, appuis métriques compatibles, densités et superpositions. Tout fonctionne localement sur la Force. Cet ajout ne produit pas de swing, de décalage temporel humain ni de génération harmonique. [Méthode et crédits](GROOVE-STATISTICS.md).
 
+## Panneaux de sélection
 
-### Panneaux de sélection
+Les sélecteurs ouvrent un panneau au-dessus de l’écran assombri. Choisis une option, ou touche CLOSE sans modifier le réglage.
 
-Les sélecteurs ouvrent un panneau compact au-dessus de l’écran assombri. Le bouton d’ouverture devient jaune. Choisis une option, ou ferme le panneau sans modifier le réglage. Les boutons internes font 36 px ; les commandes de la page gardent leur taille.
+![Gammes](images/1.5.1/panneau-gamme.png)
 
+![Parcours](images/1.5.1/panneau-playhead.png)
 
-## Sélecteurs
-
-![Modulation destination](images/Remote%20Screen%202026-12-07%2018.37.04.png)
-
-![Waveform selection](images/Remote%20Screen%202026-12-07%2018.37.16.png)
-
-![Playback direction](images/Remote%20Screen%202026-12-07%2018.38.41.png)
+![Destination de modulation (aperçu PC)](images/1.5.1/pc-destination.png)

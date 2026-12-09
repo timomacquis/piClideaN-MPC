@@ -4,6 +4,14 @@ static int effective_hit(const Lane *l,int step){return step<l->f[0]&&(l->values
 static int effective_value(const Lane *l,int step,int field){static const int base[]={0,4,6,0,0};return l->values[step][field]>=0?l->values[step][field]:field==3?1:field==4?100:l->f[base[field]];}
 static int effective_gate(const Lane *l,int step){return l->gates[step]>=0?l->gates[step]:l->f[7];}
 static int personalized(const Lane *l,int step){if(l->gates[step]>=0)return 1;for(int i=1;i<5;i++)if(l->values[step][i]>=0)return 1;return 0;}
+/* 1.5.1 : RATCHET retiré, comme dans πTToresQ. Un pas à plusieurs coups (anciens projets) joue et s'affiche en roulement
+   (FILL). Accent = vélocité du pas à 127. Réglages propres affichés : probabilité, gate, ou vélocité autre que 127. */
+static int step_fill(const Lane *l,int s){return (int)((l->fill>>s)&1u)||l->values[s][3]>1;}
+static int lane_ratchets(const Lane *l){for(int s=0;s<32;s++)if(l->values[s][3]>1)return 1;return 0;}
+static int step_kind(const Lane *l,int s){if(!effective_hit(l,s))return 0;return 1+(l->values[s][1]>=127)+(step_fill(l,s)?2:0);} /* 0 vide, 1 coup, 2 accent, 3 roulement, 4 les deux */
+static int step_custom_shown(const Lane *l,int s){return l->gates[s]>=0||l->values[s][2]>=0||(l->values[s][1]>=0&&l->values[s][1]<127);}
+static int edit_mode(const Engine *e){return e->edit_view?0:e->edit_tool?e->edit_tool:1;} /* 0 SELECT, 1 TRIG, 2 ACCENT, 3 FILL (état 1.5.0 lu tel quel) */
+static void step_norm(Lane *l,int s){if(l->values[s][3]>1)l->fill|=1u<<s;l->values[s][3]=-1;l->values[s][4]=-1;}
 static int cycle_size(const Lane *l){int n=l->f[0];return n==1?1:l->playmode==2?2*n:l->playmode==3?2*n-2:n;}
 static double local_tick(const Lane *l,double tick){return floor(tick-l->origin/lane_beats(l)+1e-8);}
 static int rotation_at(const Lane *l,double tick){if(!l->auto_rotate)return 0;double cycles=floor(local_tick(l,tick)/cycle_size(l));int offset=(int)fmod(floor(cycles/l->every)*l->shift,l->f[0]);return (offset+l->f[0])%l->f[0];}
@@ -36,15 +44,15 @@ static int parse_play_key(const char *key,int *line,int *field){
 static const int rate_division[7]={0,1,1,2,2,3,4},rate_triplet[7]={0,1,0,1,0,0,0};
 static const char *const rate_names[7]={"1/32","1/16T","1/16","1/8T","1/8","1/4","1/2"};
 static int lane_rate(const Lane *l){for(int r=0;r<7;r++)if(rate_division[r]==l->f[3]&&rate_triplet[r]==!!l->triplet)return r;return 2;}
-static const char *q_target(Engine *e,int q){static const char *gen[]={"sel_velocity","sel_prob","sel_humanize","sel_gate","sel_steps","sel_hits","sel_rotate","sel_rate"},*edit[]={"sel_velocity","sel_prob","sel_humanize","step_gate","step_velocity","step_prob","step_ratchet","step_decay"};return e->edit_view?edit[q]:gen[q];}
-static void q_range(Engine *e,int q,int *lo,int *hi){static const int gen_lo[]={1,0,0,10,1,0,0,0},gen_hi[]={127,100,50,95,32,32,31,6},edit_lo[]={1,0,0,10,1,0,1,0},edit_hi[]={127,100,50,95,127,100,8,150};*lo=e->edit_view?edit_lo[q]:gen_lo[q];*hi=e->edit_view?edit_hi[q]:gen_hi[q];if(!e->edit_view&&q==5)*hi=e->lane[e->selected].f[0];if(!e->edit_view&&q==6)*hi=e->lane[e->selected].f[0]-1;}
+static const char *q_target(Engine *e,int q){static const char *gen[]={"sel_velocity","sel_prob","sel_humanize","sel_gate","sel_steps","sel_hits","sel_rotate","sel_rate"},*edit[]={"selected_step","step_velocity","step_prob","step_gate","sel_steps","sel_hits","sel_rotate","sel_rate"};return e->edit_view?edit[q]:gen[q];}
+static void q_range(Engine *e,int q,int *lo,int *hi){static const int gen_lo[]={1,0,0,10,1,0,0,0},gen_hi[]={127,100,50,95,32,32,31,6},edit_lo[]={0,1,0,10,1,0,0,0},edit_hi[]={31,127,100,95,32,32,31,6};*lo=e->edit_view?edit_lo[q]:gen_lo[q];*hi=e->edit_view?edit_hi[q]:gen_hi[q];if(!e->edit_view&&q==5)*hi=e->lane[e->selected].f[0];if(!e->edit_view&&q==6)*hi=e->lane[e->selected].f[0]-1;if(e->edit_view&&q==0)*hi=e->lane[e->selected].f[0]-1;}
 /* Q-Link aliases are continuous: preserve fractional moves instead of rounding
    them to a 127-bin value before mapping a seven-value ratchet range. */
 static int q_set(Engine *e,const char *key,const char *value){
  int q;if(!parse_suffix(key,"q",8,&q))return 0;
  /* EDIT keeps three LINE values read-only; q3 edits the selected step GATE.
     Canonical lN_* automation remains writable independently of this UI guard. */
- if(e->dialog==1||(e->edit_view&&q<3))return 1;
+ if(e->dialog==1||(e->edit_view&&q>=4))return 1; /* 1.5.1 : SELECT = STEP, VELOCITY, PROBABILITY, GATE */
  char *end;errno=0;double raw=strtod(value,&end);
  if(errno||end==value||*end||!isfinite(raw))return 1;raw=fmax(0,fmin(127,raw));
  int lo,hi;q_range(e,q,&lo,&hi);if(hi<=lo)return 1;const char *target=q_target(e,q);char buf[24];int current;
@@ -68,13 +76,13 @@ static int evolution_set(Engine *e,const char *key,int v){Lane *l=&e->lane[e->se
   if(strcmp(target,"auto_rotate")&&strcmp(target,"sel_mute")&&strcmp(target,"sel_solo")){int li,fi;if(!parse_lane(target,&li,&fi)||fi<12)return 1;}
   if(get_param(e,target,buf,sizeof buf)>0&&integer(buf,&current)){snprintf(buf,sizeof buf,"%d",!current);set_param(e,target,buf);}return 1;
  }
- if(!strcmp(key,"edit_view")){if(e->edit_view==clampi(v,0,1))return 1;rand_clear(e);e->edit_view=clampi(v,0,1);e->q_valid=0;changed_selected(e);return 1;}
- if(!strcmp(key,"edit_tool")){if(e->edit_tool==clampi(v,0,1))return 1;e->edit_tool=clampi(v,0,1);changed_selected(e);return 1;}
- for(int f=1;f<5;f++)if(!strcmp(key,extra_keys[f+1])){int value=clampi(v,f==1||f==3?1:0,f==1?127:f==2?100:f==3?8:150);if(l->values[e->step][f]==value||(l->values[e->step][f]<0&&effective_value(l,e->step,f)==value))return 1;l->values[e->step][f]=value;changed_step(e,e->selected,e->step,f);return 1;}
- if(parse_step_key(key,&line,&step,&field)){int value=clampi(v,-1,field==0?1:field==1?127:field==2?100:field==3?8:150);if((field==1||field==3)&&value==0)value=1;if(e->lane[line].values[step][field]!=value){e->lane[line].values[step][field]=value;changed_step(e,line,step,field);}return 1;}
+ /* 1.5.1 : edit_tool 0 SELECT, 1 TRIG, 2 ACCENT, 3 FILL ; la vue des réglages du pas (edit_view) suit SELECT. */
+ if(!strcmp(key,"edit_view")||!strcmp(key,"edit_tool")){int t=key[5]=='v'?(clampi(v,0,1)?0:edit_mode(e)?edit_mode(e):1):clampi(v,0,3),w=t==0;if(e->edit_view==w&&edit_mode(e)==t)return 1;if(e->edit_view!=w){rand_clear(e);e->q_valid=0;}e->edit_view=w;e->edit_tool=t;changed_selected(e);return 1;}
+ for(int f=1;f<5;f++)if(!strcmp(key,extra_keys[f+1])){if(f>=3)return 1; /* RATCHET et DECAY retirés */int value=clampi(v,f==1||f==3?1:0,f==1?127:f==2?100:f==3?8:150);if(l->values[e->step][f]==value||(l->values[e->step][f]<0&&effective_value(l,e->step,f)==value))return 1;l->values[e->step][f]=value;changed_step(e,e->selected,e->step,f);return 1;}
+ if(parse_step_key(key,&line,&step,&field)){if(field>=3)return 1;int value=clampi(v,-1,field==0?1:field==1?127:field==2?100:field==3?8:150);if((field==1||field==3)&&value==0)value=1;if(e->lane[line].values[step][field]!=value){e->lane[line].values[step][field]=value;changed_step(e,line,step,field);}return 1;}
  if(parse_play_key(key,&line,&field)){int value=clampi(v,field==2?-8:field==3?1:0,field==0?4:field==1?1:field==2?8:16);if(*play_field(&e->lane[line],field)!=value){*play_field(&e->lane[line],field)=value;e->release_pending|=1u<<line;changed_lane(e,line);}return 1;}
  for(int f=0;f<4;f++)if(!strcmp(key,extra_keys[6+f])){int value=clampi(v,f==2?-8:f==3?1:0,f==0?4:f==1?1:f==2?8:16);if(*play_field(l,f)!=value){*play_field(l,f)=value;e->release_pending|=1u<<e->selected;changed_lane(e,e->selected);}return 1;}
- if(!strcmp(key,"erase_values")){if(v>0&&e->edit_tool){if(effective_hit(l,e->step)){l->values[e->step][0]=0;changed_step(e,e->selected,e->step,0);}return 1;}if(v>0&&personalized(l,e->step)){l->gates[e->step]=-1;changed_selected(e);for(int f=1;f<5;f++){l->values[e->step][f]=-1;changed_step(e,e->selected,e->step,f);}}return 1;}
+ if(!strcmp(key,"erase_values")){/* 1.5.1 : CLEAR STEP remet les réglages du pas ; le coup, l'accent et le roulement restent */if(v>0)step_norm(l,e->step);if(v>0&&step_custom_shown(l,e->step)){int accent=l->values[e->step][1]>=127;l->gates[e->step]=-1;changed_selected(e);for(int f=1;f<5;f++){if(f==1&&accent)continue;l->values[e->step][f]=-1;changed_step(e,e->selected,e->step,f);}}return 1;}
  if(!strcmp(key,"undo")||!strcmp(key,"redo"))return 1; /* retired */
  if(!strcmp(key,"reset_phase")){if(v>0){double d=lane_beats(l);if(e->playing)e->reset_at[e->selected]=ceil((e->expected_ppq+e->lane_beat_offset-1e-8)/d)*d;else{l->origin=0;e->display_tick[e->selected]=0;e->reset_at[e->selected]=-1;}changed_selected(e);}return 1;}
  return 0;
@@ -83,11 +91,11 @@ static int evolution_get(Engine *e,const char *key,char *b,int size){Lane *l=&e-
  if(!strcmp(key,"step_gate"))return snprintf(b,size,"%d",effective_gate(l,e->step));
  if(!strcmp(key,"preview0"))return snprintf(b,size,"%d",e->visual_ready?e->visual_last[VIS_PREVIEW]:l->gates[e->step]>=0);
  if(lane_prefix(key,&line,&suffix_hold)&&!strcmp(suffix_hold,"hold"))return snprintf(b,size,"%d",e->lane[line].hold);
- if(key[0]=='q'&&key[1]>='0'&&key[1]<='7'){int q=key[1]-'0';const char *suffix=key+2,*target=q_target(e,q);char buf[24];int value=0;if(!*suffix||!strcmp(suffix,"_display")){if(get_param(e,target,buf,sizeof buf)>0)integer(buf,&value);if(!strcmp(suffix,"_display")){if(!e->edit_view&&q==7)return snprintf(b,size,"%s",rate_names[clampi(value,0,6)]);return snprintf(b,size,"%d",value);}int lo,hi;q_range(e,q,&lo,&hi);return snprintf(b,size,"%.9g",hi>lo?127.*(value-lo)/(hi-lo):0.);}if(!strcmp(suffix,"_name")){static const char *gen[]={"VELOCITY","PROBABILITY","HUMANIZE","GATE","STEPS","HITS","ROTATE","DIVISION"},*edit[]={"VELOCITY","PROBABILITY","HUMANIZE","GATE · STEP","VELOCITY","PROBABILITY","RATCHET","DECAY"};return snprintf(b,size,"%s",e->edit_view?edit[q]:gen[q]);}}
+ if(key[0]=='q'&&key[1]>='0'&&key[1]<='7'){int q=key[1]-'0';const char *suffix=key+2,*target=q_target(e,q);char buf[24];int value=0;if(!*suffix||!strcmp(suffix,"_display")){if(get_param(e,target,buf,sizeof buf)>0)integer(buf,&value);if(!strcmp(suffix,"_display")){if(!e->edit_view&&q==7)return snprintf(b,size,"%s",rate_names[clampi(value,0,6)]);if(e->edit_view&&q==0)value++;return snprintf(b,size,"%d",value);}int lo,hi;q_range(e,q,&lo,&hi);return snprintf(b,size,"%.9g",hi>lo?127.*(value-lo)/(hi-lo):0.);}if(!strcmp(suffix,"_name")){static const char *gen[]={"VELOCITY","PROBABILITY","HUMANIZE","GATE","LENGTH","HITS","ROTATE","DIVISION"},*edit[]={"STEP","VELOCITY","PROBABILITY","GATE","-","-","-","-"};return snprintf(b,size,"%s",e->edit_view?edit[q]:gen[q]);}}
  if(!strcmp(key,"rhythm_choice_display")){static const char *names[]={"FOUR ON THE FLOOR","TRESILLO","CINQUILLO","E(12,5)","E(16,7)","E(16,11)"};return snprintf(b,size,"%s",names[e->rhythm]);}
- if(!strcmp(key,"edit_tool_display"))return snprintf(b,size,"%s",e->edit_tool?"DRAW":"SELECT");
+ if(!strcmp(key,"edit_tool_display")){static const char *names[]={"SELECT","TRIG","ACCENT","FILL"};return snprintf(b,size,"%s",names[edit_mode(e)]);}
  if(!strcmp(key,"play_mode_display")){static const char *names[]={"FWD","REV","PEND1","PEND2","URN"};return snprintf(b,size,"%s",names[l->playmode]);}
- if(!strcmp(key,"sel_rate"))n=lane_rate(l);else if(!strcmp(key,"edit_view"))n=e->edit_view;else if(!strcmp(key,"edit_tool"))n=e->edit_tool;
+ if(!strcmp(key,"sel_rate"))n=lane_rate(l);else if(!strcmp(key,"edit_view"))n=e->edit_view;else if(!strcmp(key,"edit_tool"))n=edit_mode(e);
  else if(!strcmp(key,"can_undo"))n=0;else if(!strcmp(key,"can_redo"))n=0;
  else if(parse_step_key(key,&line,&step,&field))n=e->lane[line].values[step][field];
  else if(parse_play_key(key,&line,&field))n=*play_field(&e->lane[line],field);
@@ -95,7 +103,7 @@ static int evolution_get(Engine *e,const char *key,char *b,int size){Lane *l=&e-
  else if(!strcmp(key,"step_position")&&e->visual_ready)n=e->visual_last[VIS_POSITION];
  else if(!strcmp(key,"step_position"))n=e->step<l->f[0]?(e->step+rotation_at(l,e->display_tick[e->selected]))%l->f[0]+1:e->step+1;
  else if(parse_suffix(key,"step_custom",4,&field)&&e->visual_ready)n=e->visual_last[VIS_CUSTOM+field];
- else if(parse_suffix(key,"step_custom",4,&field))n=l->values[e->step][field+1]>=0;
+ else if(parse_suffix(key,"step_custom",4,&field))n=l->values[e->step][field+1]>=0&&!(field==0&&l->values[e->step][1]>=127);
  else if(!strcmp(key,"line_scope"))return snprintf(b,size,"LINE DEFAULTS / A%02d",e->selected+1);
  else if(!strcmp(key,"phase_cycle")&&e->visual_ready)n=e->visual_last[VIS_PHASE];
  else if(!strcmp(key,"phase_cycle"))return snprintf(b,size,"%.0f",fmax(1.,fmin(2147483647.,floor(local_tick(l,e->display_tick[e->selected])/cycle_size(l))+1)));
@@ -114,12 +122,16 @@ static int evolution_get(Engine *e,const char *key,char *b,int size){Lane *l=&e-
 /* PICN4 appends sixteen HOLD flags; older PICN1/2/3 load with GATE. */
 /* Immutable musical snapshot: no worker, ALSA or notification state. */
 typedef struct {
+ BankPattern patterns[12];unsigned bank_used,bank_chain;int bank_current,bank_length,bank_rate,bank_master;
  Lane lane[LANES]; ModLane mod[MOD_SLOTS]; int mod_pad[MOD_SLOTS];
  int selected,mode,channel,bank,step,rhythm,row,edit_view,edit_tool,mod_selected;
  int scale_applied_choice,scale_applied_start,count_in_mode;
  Variation alternate[LANES]; unsigned variation_ready; unsigned char variation_bank[LANES];
 } PicnSavedState;
 static void capture_saved_state(const Engine *e,PicnSavedState *s){
+ memcpy(s->patterns,e->patterns,sizeof s->patterns);
+ s->bank_used=e->bank_used;s->bank_chain=e->bank_chain;s->bank_current=e->bank_current;
+ s->bank_length=e->bank_length;s->bank_rate=e->bank_rate;s->bank_master=e->bank_master;
  memcpy(&s->lane,&e->lane,sizeof s->lane);
  memcpy(&s->mod,&e->mod,sizeof s->mod);
  memcpy(&s->mod_pad,&e->mod_pad,sizeof s->mod_pad);
@@ -140,6 +152,21 @@ static void capture_saved_state(const Engine *e,PicnSavedState *s){
  memcpy(&s->variation_ready,&e->variation_ready,sizeof s->variation_ready);
  memcpy(&s->variation_bank,&e->variation_bank,sizeof s->variation_bank);
 }
+/* Bank state uses hex bytes with runs of zero compressed as zNN. */
+static int bank_state_flush(char *buf,int size,int *off,unsigned *run){
+ static const char hex[]="0123456789abcdef";
+ if(!*run)return 1;
+ if(*off+3>=size)return 0;
+ buf[(*off)++]='z';buf[(*off)++]=hex[*run>>4];buf[(*off)++]=hex[*run&15];*run=0;
+ return 1;
+}
+static int bank_state_put(char *buf,int size,int *off,unsigned *run,unsigned v){
+ static const char hex[]="0123456789abcdef";
+ v&=255;
+ if(!v){(*run)++;return *run<255||bank_state_flush(buf,size,off,run);}
+ if(!bank_state_flush(buf,size,off,run)||*off+2>=size)return 0;
+ buf[(*off)++]=hex[v>>4];buf[(*off)++]=hex[v&15];return 1;
+}
 static int write_saved_state(const PicnSavedState *e,char *b,int size){int off=0;
 #define PUT(...) do{int wrote=snprintf(b+off,size-off,__VA_ARGS__);if(wrote<0||wrote>=size-off)return 0;off+=wrote;}while(0)
  PUT("%s %d %d %d %d %d %d %d 1 ",e->variation_ready?"PICN8":"PICN7",e->selected,e->mode,e->channel,e->bank,e->step,e->rhythm,e->row);
@@ -159,6 +186,31 @@ static int write_saved_state(const PicnSavedState *e,char *b,int size){int off=0
 #define ABPUT(value) do{unsigned byte=(unsigned)(value);if(byte>255||off+2>=size)return 0;b[off++]=hex[byte>>4];b[off++]=hex[byte&15];b[off]=0;}while(0)
  PUT("AB1 %u ",e->variation_ready);for(int i=0;i<LANES;i++)if(e->variation_ready&(1u<<i)){const Variation *v=&e->alternate[i];ABPUT(e->variation_bank[i]);for(int f=0;f<4;f++)ABPUT(v->geometry[f]);for(int s=0;s<32;s++)for(int f=0;f<5;f++)ABPUT(v->values[s][f]+1);for(int s=0;s<32;s++)ABPUT(v->gates[s]+1);PUT(" ");}
 #undef ABPUT
+ }
+ if(e->bank_used){
+  unsigned run=0;
+#define BANK_BYTE(value) do{if(!bank_state_put(b,size,&off,&run,value))return 0;}while(0)
+  PUT("BANK1 %u %u %d %d %d %d ",e->bank_used,e->bank_chain,e->bank_current,e->bank_length,e->bank_rate,e->bank_master);
+  for(int slot=0;slot<12;slot++)if(slot!=e->bank_current&&(e->bank_used&(1u<<slot))){
+   const BankPattern *p=&e->patterns[slot];PUT("%d %d ",p->length,p->rate);
+   for(int i=0;i<LANES;i++){
+    const BankLine *l=&p->line[i];
+    for(int j=0;j<8;j++)BANK_BYTE(l->f[j]);
+    for(int j=0;j<32;j++){for(int k=0;k<5;k++)BANK_BYTE(l->values[j][k]);BANK_BYTE(l->gates[j]);}
+    BANK_BYTE(l->triplet);BANK_BYTE(l->swing>>8);BANK_BYTE(l->swing);BANK_BYTE(l->fill_rate>>8);BANK_BYTE(l->fill_rate);
+    for(int j=0;j<4;j++)BANK_BYTE(l->fill>>(j*8));
+   }
+   BANK_BYTE(p->variation_ready);BANK_BYTE(p->variation_ready>>8);
+   for(int i=0;i<LANES;i++)if(p->variation_ready&(1u<<i)){
+    const Variation *v=&p->alternate[i];
+    BANK_BYTE(p->variation_bank[i]);
+    for(int f=0;f<4;f++)BANK_BYTE(v->geometry[f]);
+    for(int j=0;j<32;j++){for(int k=0;k<5;k++)BANK_BYTE(v->values[j][k]+1);BANK_BYTE(v->gates[j]+1);}
+   }
+   if(!bank_state_flush(b,size,&off,&run))return 0;
+   PUT(" ");
+  }
+#undef BANK_BYTE
  }
  PUT("END");return off;
 #undef PUT
@@ -181,10 +233,58 @@ static int ab_parse(const char **p,unsigned *ready,Variation alt[LANES],unsigned
  if(**p!=' ')return 0;(*p)++;
  }return 1;
 }
+static int bank_state_byte(const char **p,int *run,int *value){
+ if(!*run&&**p=='z'){
+  (*p)++;
+  if(!ab_byte(p,run)||!*run)return 0;
+ }
+ if(*run){(*run)--;*value=0;return 1;}
+ return ab_byte(p,value);
+}
+static int read_pattern_bank(const char **p,BankPattern out[12],int *used,int *chain,int *current,int *length,int *rate,int *master){
+ if(strncmp(*p,"BANK1 ",6))return 1;
+ *p+=6;
+ if(!read_int(p,1,4095,used)||!read_int(p,0,2047,chain)||!read_int(p,0,11,current)||
+    !(*used&(1u<<*current))||!read_int(p,1,32,length)||!read_int(p,0,6,rate)||!read_int(p,-100,0,master))return 0;
+ for(int slot=0;slot<12;slot++)if(slot!=*current&&(*used&(1u<<slot))){
+  BankPattern *pat=&out[slot];int run=0;
+  if(!read_int(p,1,32,&pat->length)||!read_int(p,0,6,&pat->rate))return 0;
+  for(int i=0;i<LANES;i++){
+   BankLine *l=&pat->line[i];int v,hi,lo;
+   for(int j=0;j<8;j++){if(!bank_state_byte(p,&run,&v)||v<mins[j]||v>maxs[j])return 0;l->f[j]=v;}
+   if(l->f[1]>l->f[0]||l->f[2]>=l->f[0])return 0;
+   for(int j=0;j<32;j++){
+    static const int max[]={2,128,101,9,151};
+    for(int k=0;k<5;k++){if(!bank_state_byte(p,&run,&v)||v>max[k]||((k==1||k==3)&&v==1))return 0;l->values[j][k]=v;}
+    if(!bank_state_byte(p,&run,&v)||v>96||(v>0&&v<11))return 0;l->gates[j]=v;
+   }
+   if(!bank_state_byte(p,&run,&v)||v>1||(v&&(l->f[3]<1||l->f[3]>2)))return 0;l->triplet=v;
+   if(!bank_state_byte(p,&run,&hi)||!bank_state_byte(p,&run,&lo)||256*hi+lo>1000)return 0;l->swing=256*hi+lo;
+   if(!bank_state_byte(p,&run,&hi)||!bank_state_byte(p,&run,&lo)||256*hi+lo<200||256*hi+lo>800)return 0;l->fill_rate=256*hi+lo;
+   for(int j=0;j<4;j++){if(!bank_state_byte(p,&run,&v))return 0;l->fill|=(uint32_t)v<<(j*8);}
+  }
+  int hi,lo,v;
+  if(!bank_state_byte(p,&run,&lo)||!bank_state_byte(p,&run,&hi))return 0;
+  pat->variation_ready=(unsigned)(hi*256+lo);
+  for(int i=0;i<LANES;i++)if(pat->variation_ready&(1u<<i)){
+   Variation *a=&pat->alternate[i];
+   if(!bank_state_byte(p,&run,&v)||v>1)return 0;pat->variation_bank[i]=v;
+   for(int f=0;f<4;f++){if(!bank_state_byte(p,&run,&v)||v<mins[f]||v>maxs[f])return 0;a->geometry[f]=v;}
+   if(a->geometry[1]>a->geometry[0]||a->geometry[2]>=a->geometry[0])return 0;
+   for(int j=0;j<32;j++){
+    static const int max[]={2,128,101,9,151};
+    for(int k=0;k<5;k++){if(!bank_state_byte(p,&run,&v)||v>max[k]||((k==1||k==3)&&v==1))return 0;a->values[j][k]=v-1;}
+    if(!bank_state_byte(p,&run,&v)||v>96||(v>0&&v<11))return 0;a->gates[j]=(signed char)(v-1);
+   }
+  }
+  if(run||**p!=' ')return 0;(*p)++;
+ }
+ return 1;
+}
 static int read_evolution(Engine *e,const char *value){const char *p=value+6;int ab_format=!strncmp(value,"PICN8 ",6);int extended=ab_format||!strncmp(value,"PICN7 ",6);int slot_format=extended||!strncmp(value,"PICN6 ",6);if(!strncmp(value,"PICN5 ",6))return 0;int has_mod=slot_format;int has_hold=has_mod||!strncmp(value,"PICN4 ",6);ModLane mods[MOD_SLOTS];int pads[MOD_SLOTS]={-1,-1,-1,-1},selected_mod=0;for(int i=0;i<MOD_SLOTS;i++)mod_defaults(&mods[i]);int count=(has_hold||!strncmp(value,"PICN3 ",6))?LANES:8;int h[8],view,tool;Lane lanes[LANES];for(int i=0;i<LANES;i++)init_lane(&lanes[i],i);int highs[]={count-1,1,15,7,31,5,count-1,1};
  for(int i=0;i<8;i++)if(!read_int(&p,0,highs[i],&h[i]))return 0;if(h[7]!=1)return 0;
  for(int i=0;i<count;i++){for(int j=0;j<NF;j++)if(!read_int(&p,mins[j],maxs[j],&lanes[i].f[j]))return 0;if(lanes[i].f[1]>lanes[i].f[0]||lanes[i].f[2]>=lanes[i].f[0])return 0;pattern(&lanes[i]);}
- if(!read_int(&p,0,1,&view)||!read_int(&p,0,1,&tool))return 0;
+ if(!read_int(&p,0,1,&view)||!read_int(&p,0,3,&tool))return 0;
  for(int i=0;i<count;i++){Lane *l=&lanes[i];int seed;if(!read_int(&p,0,4,&l->playmode)||!read_int(&p,0,1,&l->auto_rotate)||!read_int(&p,-8,8,&l->shift)||!read_int(&p,1,16,&l->every)||!read_int(&p,1,INT_MAX,&seed)||!read_number(&p,&l->origin)||l->origin<0||l->origin>1e9)return 0;l->seed=(unsigned)seed;
   for(int j=0;j<32;j++)for(int k=0;k<5;k++){if(!read_int(&p,-1,k==0?1:k==1?127:k==2?100:k==3?8:150,&l->values[j][k]))return 0;if((k==1||k==3)&&l->values[j][k]==0)return 0;}}
  if(has_hold)for(int i=0;i<LANES;i++)if(!read_int(&p,0,1,&lanes[i].hold))return 0;
@@ -197,7 +297,13 @@ static int read_evolution(Engine *e,const char *value){const char *p=value+6;int
   if(!read_int(&p,0,1000,&l->swing)||!read_int(&p,200,800,&l->fill_rate)||!read_int(&p,0,1,&l->triplet)||!read_number(&p,&mask)||mask<0||mask>4294967295.||mask!=floor(mask))return 0;
   if(l->triplet&&(l->f[3]<1||l->f[3]>2))return 0;l->fill=(uint32_t)mask;}}
  Variation alternate[LANES]={0};unsigned char banks[LANES]={0};unsigned ready=0;if(ab_format&&!ab_parse(&p,&ready,alternate,banks))return 0;
- if(strcmp(p,"END"))return 0;
+ BankPattern patterns[12]={0};
+ int used=0,chain=0,current=0,length=0,rate=0,master=0;
+ if(!read_pattern_bank(&p,patterns,&used,&chain,&current,&length,&rate,&master)||strcmp(p,"END"))return 0;
+ memcpy(e->patterns,patterns,sizeof patterns);
+ e->bank_used=used;e->bank_chain=chain;e->bank_current=current;e->bank_length=length;
+ e->bank_rate=rate;e->bank_master=master;e->bank_pending=0;e->bank_end=0;e->bank_clip_valid=0;
+ e->bank_dirty=((1u<<26)-1)&~(1u<<23);
  if(!scale_metadata&&count==LANES){int candidate[LANES];for(int sc=0;sc<16;sc++){int first=sc?lanes[0].f[h[1]?9:8]:36;if(!scale_notes(sc,first,candidate))continue;int match=1;for(int i=0;i<LANES;i++)if(candidate[i]!=lanes[i].f[h[1]?9:8])match=0;if(match){saved_scale=sc;saved_start=first;break;}}}
  for(int i=count;i<LANES;i++)lanes[i].f[9]=drum_notes[h[3]*16+i];variation_reset(e);memcpy(e->alternate,alternate,sizeof alternate);memcpy(e->variation_bank,banks,sizeof banks);e->variation_ready=ready;e->count_in_mode=saved_count_in;count_in_reset(&e->count_in);e->scale_choice=e->scale_applied_choice=saved_scale;e->scale_start=e->scale_applied_start=saved_start;e->scale_ui_pending=7;e->selected=h[0];e->mode=h[1];e->channel=0;e->bank=h[3];e->step=h[4];e->rhythm=h[5];e->row=h[6];e->edit_view=view;e->edit_tool=tool;memcpy(e->lane,lanes,sizeof lanes);normalize_config(e);mod_init(e);memcpy(e->mod,mods,sizeof mods);memcpy(e->mod_pad,pads,sizeof pads);e->mod_selected=selected_mod;for(int i=0;i<MOD_SLOTS;i++)mod_coefficients(e,i);e->dialog=0;e->q_valid=0;e->panic=1;e->valid=0;e->visual_ready=0;e->playing=0;for(int i=0;i<LANES;i++){e->reset_at[i]=-1;e->head[i]=-1;e->display_tick[i]=0;e->ui_offset[i]=0;}changed_all(e);return 1;
 }

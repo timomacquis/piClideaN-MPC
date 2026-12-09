@@ -1,16 +1,14 @@
-# Construire πClideaN — référence 1.3.8
+# Construire πClideaN — référence 1.4.2
 
-**Guide de reprise au 20 novembre 2026.** La version publique et indiquée installée est 1.3.8. Dans WSL, depuis la racine du projet :
+Depuis la racine du projet dans WSL, reconstruire le paquet SDK Gen1/Gen2 sans installation ni publication avec :
 
-```sh
-NO_DEPLOY=1 bash scripts/release_vst2.sh
+```bash
+BUILD_ONLY=1 bash scripts/publish_release.sh
 ```
 
-Ce script lance les tests, construit ARMv7 et le skin puis assemble le dossier SDK dans `build/vst2`. Avec `NO_DEPLOY=1`, il n’installe rien ; sans cette option, sa phase de déploiement exige projet enregistré et autorisation de relance. Conserver `toolchain/root` et ses liens Linux.
+Le build Gen1 seul se lance avec `NO_DEPLOY=1 bash scripts/release_vst2.sh`. Conserver `toolchain/root` et ses liens Linux, ainsi que les références de non-régression de `Validation/`. Les tests du wrapper régénèrent leur en-tête de paramètres avant la compilation. La chaîne ARM64 est documentée dans le [guide commun](../../Compilation/README.md).
 
-[Installation SDK](INSTALLATION.md) · [Gen2](INSTALLATION-GEN2.md) · [Méthodes communes](../../Documentation/METHODES-DE-TRAVAIL.md). Pour une prochaine publication Gen1 + Gen2, le script de publication reste à aligner sur le ZIP unique `-mpc-sdk.zip` ; suivre [PUBLICATIONS.md](../../Documentation/Maintenance/PUBLICATIONS.md). Ne pas installer directement un ancien paquet catalogue produit par `package.py`.
-
-Le détail ci-dessous conserve la description technique de la base 1.3.5 ; ses anciens numéros et procédures de paquetage ne déterminent pas la version à installer. Les indices, paramètres et formats de projet publiés restent à préserver.
+[Installation SDK](INSTALLATION.md) · [Gen2](INSTALLATION-GEN2.md) · [Méthodes communes](../../Documentation/METHODES-DE-TRAVAIL.md). La section suivante conserve la description technique de la base 1.3.5.
 
 ---
 

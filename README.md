@@ -1,20 +1,6 @@
 # πClideaN
 
-**Version 1.4.3**
-
-A 16-track Euclidean and step sequencer for Akai Force and MPC, featuring Patternarium pattern import and advanced modulation.
-
-![PATTERN LINE](docs/images/Remote%20Screen%202026-12-07%2018.32.36.png)
-
-Build evolving rhythmic and melodic patterns with sixteen independent lanes, per-step expression, scales and a native touch interface. Drive synthesizers, drum instruments and sample tracks through the plugin’s dedicated MIDI output.
-
-## What's new in 1.4.3
-
-- BANK with twelve pattern slots and Patternarium kit import.
-- New light interface and updated lightweight MOD page.
-- Gen1 build installed on Akai Force; Gen2 compiled and checked on PC, not validated on hardware.
-
-[Release history](https://github.com/timomacquis/piClideaN-MPC/releases) · [Version 1.4.3](https://github.com/timomacquis/piClideaN-MPC/releases/tag/v1.4.3)
+**Version 1.5.1 · [Version 1.4.3](https://github.com/timomacquis/piClideaN-MPC/releases/tag/v1.4.3)
 
 ## Features
 
@@ -108,11 +94,11 @@ The plugin generates MIDI only. Use a separate target instrument or sample track
 
 ## Download and setup
 
-One SDK package includes both architectures. Both builds use πClideaN **1.4.3**.
+Choose the folder for your device. Both builds use πClideaN **1.5.1**.
 
 | Device generation | Architecture | Download | Installation |
 | --- | --- | --- | --- |
-| **Gen1 / Force** and **Gen2** | **ARM32** + **ARM64** in one folder | [piClideaN-1.4.3-mpc-sdk.zip](https://github.com/timomacquis/piClideaN-MPC/releases/download/v1.4.3/piClideaN-1.4.3-mpc-sdk.zip) | [Installation guide](docs/INSTALLATION.md) · [Gen2 guide](docs/INSTALLATION-GEN2.md) |
+| **Gen1 / Force** and **Gen2** | **ARM32** + **ARM64** in one folder | [piClideaN-1.5.1-mpc-sdk.zip](https://github.com/timomacquis/piClideaN-MPC/releases/download/v1.5.1/piClideaN-1.5.1-mpc-sdk.zip) | [Installation guide](docs/INSTALLATION.md) · [Gen2 guide](docs/INSTALLATION-GEN2.md) |
 
 Unzip, copy the folder **`Timo - VST - πClideaN`** into **`VST2 Plugins`** at the root of a drive (User Memory: `/sdcard/VST2 Plugins`), then restart MPC. This is the installation method defined by Akai's plugin SDK. Gen2 packages are built from the same sources with the Live III skin workaround and await device validation. Thanks to Thomas Phillips for the original Gen2 port.
 

@@ -15,9 +15,23 @@ static void alias_checks(AEffect *a){
  eng_set(a->object,"l4_velocity","64");eng_set(a->object,"l4_prob","23");eng_set(a->object,"l4_humanize","2");eng_set(a->object,"selected_step","7");eng_set(a->object,"edit_view","1");
  for(int q=0;q<8;q++){char key[32];snprintf(key,sizeof key,"q%d",q);for(int i=0;i<NPARAMS;i++)if(!strcmp(PARAMS[i].key,key)){set_param_now(a,i,.25f);set_param_now(a,i,1);break;}}
  assert(e->lane[4].f[4]==64&&e->lane[4].f[6]==23&&e->lane[4].f[5]==2);
- assert(e->lane[4].gates[7]==95&&e->lane[4].values[7][1]==127&&e->lane[4].values[7][2]==100&&e->lane[4].values[7][3]==8&&e->lane[4].values[7][4]==150);
+ /* 1.5.1 : en SELECT, Q1 choisit le pas (ici le dernier), Q2-Q4 = VELOCITY/PROBABILITY/GATE, Q5-Q8 inactifs */assert(e->step==31&&e->lane[4].gates[31]==95&&e->lane[4].values[31][1]==127&&e->lane[4].values[31][2]==100&&e->lane[4].values[31][3]==-1&&e->lane[4].values[31][4]==-1&&e->lane[4].gates[7]==-1);
  assert(!memcmp(&untouched,&e->lane[0],sizeof untouched));
  puts("PASS actual wrapper Q-Link aliases: LINE affects selected lane only; EDIT protects LINE references and edits selected-step GATE/velocity/probability/ratchet/decay");
+}
+static void bank_import_opener(AEffect *a){
+ Engine *e=((wrap_t*)a->object)->dsp;
+ int opener=-1;
+ for(int i=0;i<NPARAMS;i++)if(!strcmp(PARAMS[i].key,"mod_trace1_23"))opener=i;
+ assert(opener>=0);
+ assert(a->getParameter(a,opener)==0);
+ set_param_now(a,opener,1);
+ assert(e->mti_dialog==1&&e->bank_import);
+ set_param_now(a,opener,0);
+ assert(e->mti_dialog==1);
+ eng_set(a->object,"name14","1");
+ assert(!e->mti_dialog);
+ puts("PASS BANK import trigger through the VST wrapper");
 }
 int main(void){
  mpc_engine_t offline=*mpc_engine();offline.create=offline_create;offline.destroy=offline_destroy;g_api=&offline;
@@ -29,7 +43,7 @@ int main(void){
   state(a,current);assert(!strcmp(current,PICN_FACTORY[i].state));
   Engine *e=((wrap_t*)a->object)->dsp;if(i==0)for(int lane=0;lane<LANES;lane++)assert(e->lane[lane].f[1]==0&&!e->lane[lane].hold);for(int s=0;s<MOD_SLOTS;s++)for(int j=0;j<2;j++)assert(!e->mod[s].osc[j].f[0]);
  }
- alias_checks(a);
+ alias_checks(a);bank_import_opener(a);
  assert(!a->dispatcher(a,effGetProgramNameIndexed,-1,0,name,0));assert(!a->dispatcher(a,effGetProgramNameIndexed,PICN_FACTORY_COUNT,0,name,0));
  a->dispatcher(a,effSetProgram,0,3,NULL,0);eng_set(a->object,"l0_velocity","73");state(a,current);assert(strcmp(current,PICN_FACTORY[3].state));
  a->dispatcher(a,effSetProgram,0,3,NULL,0);state(a,restored);assert(!strcmp(current,restored));

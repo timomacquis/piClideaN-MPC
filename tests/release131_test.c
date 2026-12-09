@@ -6,7 +6,7 @@ static double event_time(int i){return sent[i].time.time.tv_sec+sent[i].time.tim
 static void gate_duration(void){
  Engine *e=fresh();for(int i=1;i<16;i++)e->lane[i].f[12]=1;Lane *l=&e->lane[0];l->f[0]=4;l->f[1]=4;pattern(l);put(e,"edit_view",1);put(e,"step_gate",80);assert(l->f[7]==50&&l->gates[0]==80&&personalized(l,0));
  int budget=EVENTS;ns=0;assert(span(e,0,.25,120,1,INFINITY,&budget));assert(ns==2&&sent[0].type==SND_SEQ_EVENT_NOTEON&&sent[1].type==SND_SEQ_EVENT_NOTEOFF);assert(fabs(event_time(1)-event_time(0)-.1)<1e-8);
- put(e,"step_ratchet",2);ns=0;budget=EVENTS;assert(span(e,0,.25,120,2,INFINITY,&budget));assert(ns==4);assert(fabs(event_time(1)-event_time(0)-.05)<1e-8);assert(fabs(event_time(3)-event_time(2)-.05)<1e-8);
+ put(e,"step_ratchet",2);assert(l->values[0][3]<0);ns=0;budget=EVENTS;assert(span(e,0,.25,120,2,INFINITY,&budget));assert(ns==2); /* 1.5.1 : RATCHET retiré */
  l->hold=1;ns=0;budget=EVENTS;assert(span(e,0,.25,120,3,INFINITY,&budget));assert(sent[ns-1].type==SND_SEQ_EVENT_NOTEON&&l->gates[0]==80);put(e,"l0_hold",0);assert(l->gates[0]==80&&e->release_pending&1);release(e,0);assert(e->active_note[0]<0);
  put(e,"step_gate",50);assert(l->gates[0]==50&&personalized(l,0));put(e,"erase_values",1);assert(l->gates[0]==-1&&!personalized(l,0));put(e,"q3",127);assert(l->gates[0]==95&&l->f[7]==50);put(e,"edit_view",0);put(e,"q3",0);assert(l->f[7]==10&&l->gates[0]==95);put(e,"edit_view",1);int before=l->f[4];put(e,"q0",0);assert(l->f[4]==before);put(e,"step_press1",1);assert(e->step==1&&effective_gate(l,1)==10);done(e);
  puts("PASS GATE: MIDI Note Off timing, ratchet, HOLD priority/release, inherit, erase, contextual Q-Link");

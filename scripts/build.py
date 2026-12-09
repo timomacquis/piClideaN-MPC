@@ -17,6 +17,9 @@ auto=[int(bool(re.fullmatch(r'l(?:[0-9]|1[0-5])_(?:[a-z]+|s[0-9]+_[a-z]+|mod_mix
 with (B/'build/params.h').open('a') as f:
  f.write('\nstatic const unsigned char PICN_AUTOMATABLE[NPARAMS]={'+','.join(map(str,auto))+'};\n')
  f.write('static const unsigned short PICN_PARAM_LOOKUP[NPARAMS]={'+','.join(map(str,sorted(range(len(keys)),key=lambda i:keys[i])))+'};\n')
+if sys.argv[1:] == ['--params-only']:
+ print('Generated wrapper parameter header')
+ raise SystemExit(0)
 root=Path(os.environ.get('PICN_SYSROOT',str(B/'toolchain/root'))).resolve();prefix=root/'usr';cc=prefix/'bin/arm-linux-gnueabihf-gcc-12';alsa=next(iter(sorted(root.glob('usr/lib/arm-linux-gnueabihf/libasound.so.2*'))),None)
 if not cc.exists() or alsa is None:raise SystemExit('Missing local compiler/ALSA runtime. See docs/BUILD.md')
 env=dict(os.environ,PATH=str(prefix/'bin')+':'+os.environ.get('PATH',''),LD_LIBRARY_PATH=str(prefix/'lib/x86_64-linux-gnu')+':'+os.environ.get('LD_LIBRARY_PATH',''))
@@ -26,7 +29,7 @@ result=subprocess.run(cmd,cwd=B,env=env,text=True,stdout=subprocess.PIPE,stderr=
 if result.returncode:raise SystemExit(result.returncode)
 subprocess.run([str(prefix/'bin/arm-linux-gnueabihf-strip'),str(B/'build/piclidean_mpc.so')],env=env,check=True)
 python=os.environ.get('PICN_SKIN_PYTHON',sys.executable)
-script=str(B/'scripts/build_skin.py')
+script=str(B/'scripts/build_facade_skin.py')
 if python.lower().endswith('.exe') and script.startswith('/mnt/c/'):script='C:/'+script[len('/mnt/c/'):]
 subprocess.run([python,script],check=True,cwd=B)
 readelf=prefix/'bin/arm-linux-gnueabihf-readelf';elf=B/'build/piclidean_mpc.so'

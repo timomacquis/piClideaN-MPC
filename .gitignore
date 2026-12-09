@@ -1,5 +1,4 @@
-build/
-toolchain/
-downloads/
+# 02/12/2026 : le dépôt reflète tout le dossier (demande de Greg). Seuls restent exclus les caches Python
+# et ce qui est privé ou sous licence. Anciennes règles : Documentation/Maintenance/gitignore-avant-2026-12-02/.
 __pycache__/
 *.pyc

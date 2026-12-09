@@ -61,6 +61,15 @@ static _Atomic unsigned slots;
 typedef struct {int f[NF];uint32_t pattern;int values[32][5];signed char gates[32];int playmode,auto_rotate,shift,every,hold;unsigned seed;double origin;int swing,fill_rate,triplet;uint32_t fill;} Lane;
 static double lane_beats(const Lane *l){return step_beats[l->f[3]]*(l->triplet?2./3.:1.);}
 #include "variations_types.h"
+typedef struct {
+ uint8_t f[8],values[32][5],gates[32],triplet;
+ uint16_t swing,fill_rate;
+ uint32_t fill;
+} BankLine;
+typedef struct {
+ BankLine line[LANES];int length,rate;
+ Variation alternate[LANES];unsigned variation_ready;unsigned char variation_bank[LANES];
+} BankPattern;
 typedef struct {int line,source,repeat,velocity;double beat,duration;int kind;} Hit;
 typedef struct {double requested;int actual,line,step,view,lo,hi;} QMove;
 typedef struct {
@@ -76,6 +85,10 @@ typedef struct {
  int mod_owner[LANES],mod_high[LANES][2],mod_armed[LANES][2];
  double mod_latch_tick[LANES];int mod_latch[LANES][6],mod_latch_valid[LANES];
  int count_in_mode,host_recording;CountIn count_in;
+ BankPattern patterns[12],bank_clip;
+ unsigned bank_used,bank_chain,bank_dirty;
+ int bank_current,bank_pending,bank_length,bank_rate,bank_master,bank_clip_valid,bank_import,bank_next_shown;
+ double bank_end;
  Lane lane[LANES];int selected,mode,channel,bank,step,rhythm,dialog,row,panic;int scale_choice,scale_start,scale_applied_choice,scale_applied_start;unsigned scale_ui_pending;int mod_pick;unsigned ui_actions;
  int edit_view,edit_tool,state_valid;
  int rand_mode,rand_line;unsigned rand_mask;
@@ -154,7 +167,7 @@ static void rand_press(Engine *e){
 static void mod_notify_selected(Engine *e);
 static void variation_reset(Engine *e);
 /* PATTERN selection is independent of MOD: do not invalidate every visual readout. */
-static void changed_selected(Engine *e){notify_id(e,SELECT16_ID);for(int id=LANES*NF;id<LEGACY_CHANGED+14;id++)notify_id(e,id);for(int q=0;q<8;q++)notify_id(e,LEGACY_CHANGED+14+LANES*4+LANES*160+q);e->revision++;}
+static void changed_selected(Engine *e){e->bank_dirty|=1u<<16|1u<<17|1u<<24|1u<<25; /* 1.5.1 : SWING / FILL RATE suivent la ligne choisie */notify_id(e,SELECT16_ID);for(int id=LANES*NF;id<LEGACY_CHANGED+14;id++)notify_id(e,id);for(int q=0;q<8;q++)notify_id(e,LEGACY_CHANGED+14+LANES*4+LANES*160+q);e->revision++;}
 static void changed_lane(Engine *e,int line){for(int f=0;f<NF;f++)notify_id(e,line*NF+f);for(int f=0;f<4;f++)notify_id(e,LEGACY_CHANGED+14+line*4+f);changed_selected(e);}
 static void changed_step(Engine *e,int line,int step,int field){notify_id(e,LEGACY_CHANGED+14+LANES*4+line*160+step*5+field);changed_selected(e);}
 static void changed_dialog(Engine *e){notify_id(e,LANES*NF+15);notify_id(e,LANES*NF+17);notify_id(e,LANES*NF+18);e->revision++;}
@@ -217,10 +230,12 @@ static int scale_notes(int,int,int [LANES]);
 #include "mod_lfo.h"
 #include "rhythm_knowledge.h"
 #include "variations.h"
+#include "pattern_bank.h"
 #include "mt_import.h"
 /* HOLD uses the same queue and timestamps as GATE; no additional MIDI path.
    Each effective retrigger releases this lane first. Other lanes retain ownership. */
 static void trigger(Engine *e,const Hit *h,double bpm,double at,double max_duration){
+ if(e->bank_master==-100)return;
  int i=h->line;if(mod_pattern_blocked(e,i))return;if(!audible(e,i)||(e->release_pending&(1u<<i)))return;int n=note(e,i),hold=e->lane[i].hold;
  for(int k=0;k<LANES;k++){
   if(k==i&&hold)continue;
@@ -232,14 +247,15 @@ static void trigger(Engine *e,const Hit *h,double bpm,double at,double max_durat
    e->release_pending|=1u<<i;release(e,i);return;
   }
  }
- if(!send_event(e,i,1,n,e->channel,h->velocity,at)){
+ int velocity=e->bank_master?clampi((h->velocity*(100+e->bank_master)+50)/100,1,127):h->velocity;
+ if(!send_event(e,i,1,n,e->channel,velocity,at)){
   if(hold){e->release_pending|=1u<<i;release(e,i);}return;
  }
  e->active_note[i]=n;e->active_ch[i]=e->channel;e->active_off[i]=hold?INFINITY:at+dur;
  if(!hold&&!send_event(e,i,0,n,e->channel,0,at+dur)){e->release_pending|=1u<<i;release(e,i);}
  if(e->active_note[i]>=0&&!(e->release_pending&(1u<<i)))flash_enqueue(e,i,at);
 }
-static void *create(const char *dir){(void)dir;Engine *e=calloc(1,sizeof *e);if(!e)return NULL;e->port=e->queue=e->slot=-1;e->sample_rate=44100;e->random=0xa8e17f21u;e->valid=0;e->mode=1;e->edit_view=1;e->state_valid=1;e->scale_start=e->scale_applied_start=36;
+static void *create(const char *dir){(void)dir;Engine *e=calloc(1,sizeof *e);if(!e)return NULL;e->port=e->queue=e->slot=-1;e->sample_rate=44100;e->random=0xa8e17f21u;e->valid=0;e->mode=1;e->edit_view=1;e->state_valid=1;e->scale_start=e->scale_applied_start=36;e->bank_next_shown=12;
  for(int i=0;i<32;i++){unsigned mask=1u<<i,old=atomic_load(&slots);while(!(old&mask)){if(atomic_compare_exchange_weak(&slots,&old,old|mask)){e->slot=i;break;}}if(e->slot>=0)break;}
  if(e->slot<0){free(e);return NULL;}e->random^=(unsigned)e->slot*0x9e3779b9u;
  mod_init(e);
@@ -281,9 +297,10 @@ static void scale_apply(Engine *e,int reset){int notes[LANES];if(!scale_notes(re
 /* Explicitly confirmed global reset; musical changes are bounded to 16 lanes. */
 static void random_all(Engine *e){guided_eight(e);}
 static const char *mod_pick_key(Engine *e){static const char *keys[]={"mod0_wave","mod0_sync","mod0_rate","mod0_dest","mod1_wave","mod1_sync","mod1_rate","mod1_dest"};return keys[clampi(e->mod_pick,0,7)];}
-static void set_param_impl(void *inst,const char *key,const char *val){Engine *e=inst;if(!strcmp(key,"state")){e->state_valid=(!strncmp(val,"PICN8 ",6)||!strncmp(val,"PICN2 ",6)||!strncmp(val,"PICN3 ",6)||!strncmp(val,"PICN4 ",6)||!strncmp(val,"PICN5 ",6)||!strncmp(val,"PICN6 ",6)||!strncmp(val,"PICN7 ",6))?read_evolution(e,val):read_state(e,val);if(e->state_valid){if(!strncmp(val,"PICN1 ",6)){e->count_in_mode=0;variation_reset(e);}count_in_reset(&e->count_in);rand_clear(e);e->q_valid=0;e->visual_ready=0;e->playing=0;for(int k=0;k<LANES;k++){e->reset_at[k]=-1;e->head[k]=-1;e->display_tick[k]=0;e->ui_offset[k]=0;}}return;}if(e->dialog==7&&((key[0]=='q'&&key[1]>='0'&&key[1]<='7'&&!key[2])||!strncmp(key,"sel_",4)))return;if(e->rand_mode&&key[0]=='q'&&key[1]>='0'&&key[1]<='7'&&!key[2])return;if(q_set(e,key,val))return;int v;if(!integer(val,&v))return;int i,j;
+static void set_param_impl(void *inst,const char *key,const char *val){Engine *e=inst;if(!strcmp(key,"state")){e->state_valid=(!strncmp(val,"PICN8 ",6)||!strncmp(val,"PICN2 ",6)||!strncmp(val,"PICN3 ",6)||!strncmp(val,"PICN4 ",6)||!strncmp(val,"PICN5 ",6)||!strncmp(val,"PICN6 ",6)||!strncmp(val,"PICN7 ",6))?read_evolution(e,val):read_state(e,val);if(e->state_valid){if(!strncmp(val,"PICN1 ",6)){e->bank_used=e->bank_chain=0;e->bank_current=e->bank_pending=e->bank_length=e->bank_rate=e->bank_master=0;e->bank_end=0;e->bank_clip_valid=0;bank_notify(e);e->count_in_mode=0;variation_reset(e);}count_in_reset(&e->count_in);rand_clear(e);e->q_valid=0;e->visual_ready=0;e->playing=0;for(int k=0;k<LANES;k++){e->reset_at[k]=-1;e->head[k]=-1;e->display_tick[k]=0;e->ui_offset[k]=0;}}return;}if(e->dialog==7&&((key[0]=='q'&&key[1]>='0'&&key[1]<='7'&&!key[2])||!strncmp(key,"sel_",4)))return;if(e->rand_mode&&key[0]=='q'&&key[1]>='0'&&key[1]<='7'&&!key[2])return;if(q_set(e,key,val))return;int v;if(!integer(val,&v))return;int i,j;
  if(variation_set(e,key,v))return;
  if(mti_set(e,key,v))return;
+ if(bank_set(e,key,v))return;
  if(!strcmp(key,"can_redo")){int n=clampi(v,0,2);if(n!=e->count_in_mode){e->count_in_mode=n;e->count_in.waiting=0;notify_id(e,LEGACY_CHANGED+11);}return;}
 
  if(!strcmp(key,"open_bank")){if(v>0){e->dialog=3;changed_dialog(e);}return;}
@@ -324,7 +341,7 @@ static void set_param_impl(void *inst,const char *key,const char *val){Engine *e
  if(parse_lane(key,&i,&j)){if(j==10||j==11)return;if(j==8)j=9;int accepted=clampi(v,mins[j],j==2?e->lane[i].f[0]-1:maxs[j]);if(e->lane[i].f[j]==accepted)return;e->lane[i].f[j]=accepted;if(j==3)e->lane[i].triplet=0;if(j==9)e->lane[i].f[8]=accepted;if(j>=8&&j<=11)e->release_pending|=1u<<i;sanitize(&e->lane[i],j<3);if(j<4)e->release_pending|=1u<<i;if(i==e->selected)e->step=clampi(e->step,0,e->lane[i].f[0]-1);changed_lane(e,i);return;}
  /* Momentary actions fire only on the press. The wrapper's release must be a no-op. */
  if(v<=0)return;
- if(parse_suffix(key,"step_press",32,&i)){if(i>=e->lane[e->selected].f[0])return;int source=(i-e->ui_offset[e->selected]%e->lane[e->selected].f[0]+e->lane[e->selected].f[0])%e->lane[e->selected].f[0];if(source!=e->step){e->q_valid=0;}e->step=source;if(e->edit_view&&e->edit_tool){Lane *l=&e->lane[e->selected];l->values[e->step][0]=!effective_hit(l,e->step);changed_step(e,e->selected,e->step,0);}else changed_selected(e);return;}
+ if(parse_suffix(key,"step_press",32,&i)){if(i>=e->lane[e->selected].f[0])return;int source=(i-e->ui_offset[e->selected]%e->lane[e->selected].f[0]+e->lane[e->selected].f[0])%e->lane[e->selected].f[0];if(source!=e->step){e->q_valid=0;}e->step=source;{int m=edit_mode(e);Lane *l=&e->lane[e->selected];int s=e->step,hit=effective_hit(l,s); /* 1.5.1 : 1 TRIG, 2 ACCENT, 3 FILL, 0 SELECT */if(m==1){l->values[s][0]=!hit;changed_step(e,e->selected,s,0);}else if(m==2){int acc=hit&&l->values[s][1]>=127;l->values[s][1]=acc?-1:127;if(!hit)l->values[s][0]=1;changed_step(e,e->selected,s,1);if(!hit)changed_step(e,e->selected,s,0);}else if(m==3){int on=hit&&step_fill(l,s);step_norm(l,s);if(on)l->fill&=~(1u<<s);else l->fill|=1u<<s;if(!hit)l->values[s][0]=1;changed_step(e,e->selected,s,3);if(!hit)changed_step(e,e->selected,s,0);}else changed_selected(e);}return;}
  if(parse_suffix(key,"edit_line",LANES,&i)){rand_clear(e);e->q_valid=0;e->selected=i;e->step=clampi(e->step,0,e->lane[i].f[0]-1);e->dialog=0;changed_selected(e);return;}
  if(parse_suffix(key,"open_sound",LANES,&i))return;
  if(!strcmp(key,"open_rhythm")||!strcmp(key,"apply_rhythm"))return; /* retired IDs remain reserved */
@@ -338,7 +355,8 @@ static void set_param_impl(void *inst,const char *key,const char *val){Engine *e
  else changed_selected(e);
 }
 static void set_param(void *inst,const char *key,const char *val){Engine *e=inst;unsigned before=e->revision,sequence=e->guidance_sequence;set_param_impl(inst,key,val);if(before!=e->revision)e->control_revision++;if(sequence!=e->guidance_sequence)e->guidance_stamp=e->control_revision;}
-static int get_param(void *inst,const char *key,char *b,int size){if(size<=0)return 0;Engine *e=inst;int vr=variation_get(e,key,b,size);if(vr>=0)return vr;{int r=mti_get(e,key,b,size);if(r>=0)return r;}int n=-1,i,j;int end=0;if(sscanf(key,"g%d_%d%n",&i,&j,&end)==2&&key[end]==0&&i>=0&&i<8&&j>=0&&j<32){mod_preview(e,e->mod_selected);return snprintf(b,size,"%d",mod_segment(e,e->mod_selected,(i*32+j)/128,(i*32+j)%128));}Lane *l=&e->lane[e->selected];
+static int get_param(void *inst,const char *key,char *b,int size){if(size<=0)return 0;Engine *e=inst;int bk=bank_get(e,key,b,size);if(bk>=0)return bk;int vr=variation_get(e,key,b,size);if(vr>=0)return vr;{int r=mti_get(e,key,b,size);if(r>=0)return r;}int n=-1,i,j;int end=0;if(sscanf(key,"g%d_%d%n",&i,&j,&end)==2&&key[end]==0&&i>=0&&i<8&&j>=0&&j<32){mod_preview(e,e->mod_selected);int frame=mod_display_frame(e,e->mod_selected,(i*32+j)/128,(i*32+j)%128);
+ return snprintf(b,size,"%d",frame);}Lane *l=&e->lane[e->selected];
  if(size<=0)return 0;
  if(!strcmp(key,"rand_mode"))return snprintf(b,size,"%d",e->rand_mode);
  if(parse_suffix(key,"rand_pick",8,&i))return snprintf(b,size,"%d",e->rand_mode&&!!(e->rand_mask&(1u<<i)));
@@ -379,6 +397,7 @@ static int get_param(void *inst,const char *key,char *b,int size){if(size<=0)ret
 }
 int mpc_engine_changed(void *inst,char *key,int len){
  Engine *e=inst;guidance_poll(e);
+ if(e->bank_dirty){unsigned bit=(unsigned)__builtin_ctz(e->bank_dirty);e->bank_dirty&=~(1u<<bit);return snprintf(key,len,"%s",bank_keys[bit]);}
  mti_poll(e);if(e->mti_ui&&mti_next_key(e,key,len))return (int)strlen(key);
  if(e->variation_ui){static const char *keys[]={"redo","rhythm_choice","rand_pick4","rand_pick5","rand_pick6","rand_pick7","can_undo","undo"};int n=e->variation_ui-1;e->variation_ui++;if(n<8)return snprintf(key,len,"%s",keys[n]);e->variation_ui=0;}
  if(e->ui_actions){e->ui_actions=0;return snprintf(key,len,"can_undo");}
@@ -430,20 +449,22 @@ static int span(Engine *e,double a,double b,double bpm,double time_base,double c
  for(int i=0;i<LANES;i++){Lane *l=&e->lane[i];double d=lane_beats(l),k0=floor(a/d),k1=ceil(b/d);if(k1-k0>64){midi_problem(e);return 0;}
   /* 1.4.2 : swing et roulements peuvent faire sonner un pas après la fin de sa case : avec un groove, les deux
      pas précédents sont relus (aucun effet de bord avant le test de fenêtre). Sans groove : chemin inchangé. */
-  const double first=k0;if(l->swing>0||l->fill)k0-=2;
+  const int ratchets=lane_ratchets(l);const double first=k0;if(l->swing>0||l->fill||ratchets)k0-=2;
   for(double k=k0;k<k1;k++){double start=k*d;if(k>=first&&e->reset_at[i]>=0&&start>=e->reset_at[i]-1e-8){l->origin=start;e->reset_at[i]=-1;}int position=visit_index(l,k),source=source_index(l,position,k);if(!audible(e,i)||!effective_hit(l,source))continue;
    /* Règles MicroTonic (πToresQ, SPECIFICATION 3.2) : pas impairs de la ligne retardés de Swing/200 pas, pas impairs
       courts de 1 - Swing/200, pairs longs de 1 + Swing/200 ; FILL = ceil(FillRate) coups espacés de (durée réelle
       du pas) / FillRate, vélocités floor(v0 - n.64/FillRate), qui peuvent déborder sur le pas suivant. */
    double sw=l->swing/2000.,lt=local_tick(l,k);int odd=fmod(fabs(lt),2.)>=1.;double t0=start+(odd?sw*d:0),dur=d*(1+(odd?-sw:sw));
-   int fill=(int)((l->fill>>source)&1u);double fr=l->fill_rate/100.;int rolls=fill?(int)ceil(fr-1e-9):0;
+   int fill=ratchets?step_fill(l,source):(int)((l->fill>>source)&1u);double fr=l->fill_rate/100.;int rolls=fill?(int)ceil(fr-1e-9):0;
    if(t0>=b||(fill?t0+dur*(rolls-1)/fr<a:t0+dur<=a))continue;
    unsigned seed=mix32(l->seed^(unsigned)fmod(k,4294967295.)^mix32((unsigned)floor(k/4294967295.)));int mv[6];mod_step_values(e,i,k,source,(start-a)*60./bpm+e->mod_span_offset,bpm,mv);int prob=mv[1];if(prob<100&&(int)(seed%100)>=prob)continue;
    int human=mv[2],vel=clampi(mv[0]+(human?(int)(mix32(seed^0x984a21u)%(unsigned)(2*human+1))-human:0),1,127);
+   /* 1.5.1 : la destination MOD ex-RATCHET module FILL RATE (+1 par cran, de 2 à 8 x) */
+   if(fill&&mv[4]!=effective_value(l,source,3)){fr=fmin(8.,fmax(2.,fr+mv[4]-effective_value(l,source,3)));rolls=(int)ceil(fr-1e-9);}
    if(fill){for(int r=0;r<rolls;r++){double beat=t0+r*dur/fr;int value=(int)floor(vel-r*64./fr);if(value<1||beat<a||beat>=b)continue;
      if(nh>=EVENTS||*budget<=0){midi_problem(e);return 0;}(*budget)--;hits[nh++]=(Hit){i,source,r,value,beat,fmin(dur/fr*mv[3]/100.,t0+dur-beat-1e-4),0};} /* le dernier coup ne chevauche pas le pas suivant */
     continue;}
-   int count=mv[4],decay=mv[5];double sub=dur/count,velocity=vel;
+   int count=1,decay=100;double sub=dur/count,velocity=vel; /* 1.5.1 : RATCHET retiré */
    for(int r=0;r<count;r++){double beat=t0+r*sub;int value=clampi((int)lround(velocity),0,127);velocity*=decay/100.;if(!value||beat<a||beat>=b)continue;
     if(nh>=EVENTS||*budget<=0){midi_problem(e);return 0;}(*budget)--;hits[nh++]=(Hit){i,source,r,value,beat,sub*mv[3]/100.,0};}
   }
@@ -484,15 +505,15 @@ static void visual_snapshot(Engine *e,int frames,int force){
  for(int id=0;id<VISUALS;id++){
   int v=0;
   if(id<32){continue;}
-  else if(id<288){mod_preview(e,e->mod_selected);int vindex=id-32;v=mod_segment(e,e->mod_selected,vindex/128,vindex%128);} /* Reuse retired, read-only grid indices; no saved musical parameter changes. */
+  else if(id<288){mod_preview(e,e->mod_selected);int vindex=id-32;v=mod_display_frame(e,e->mod_selected,vindex/128,vindex%128);} /* Reuse retired, read-only grid indices; no saved musical parameter changes. */
   else if(id<VIS_PREVIEW)v=e->selected==id-VIS_LANE;
   else if(id<VIS_CELL)v=id==VIS_PREVIEW?(selected->gates[e->step]>=0):4; /* reuse retired preview0 for GATE lock */
-  else if(id<VIS_PHASE){int j=id-VIS_CELL,source=j<selected->f[0]?(j-offsets[e->selected]+selected->f[0])%selected->f[0]:j;v=j>=selected->f[0]?16:effective_hit(selected,source)+(source==e->step?2:0)+(e->playing&&e->head[e->selected]==j?4:0)+(personalized(selected,source)?8:0);if(j>=selected->f[0]&&j==e->step)v++;}
+  else if(id<VIS_PHASE){int j=id-VIS_CELL,source=j<selected->f[0]?(j-offsets[e->selected]+selected->f[0])%selected->f[0]:j;v=j>=selected->f[0]?40:step_kind(selected,source)+(source==e->step?5:0)+(e->playing&&e->head[e->selected]==j?10:0)+(step_custom_shown(selected,source)?20:0); /* 1.5.1 */if(j>=selected->f[0]&&j==e->step)v++;}
   else if(id==VIS_PHASE)v=(int)fmax(1.,fmin(INT_MAX,floor(local_tick(selected,e->display_tick[e->selected])/cycle_size(selected))+1));
   else if(id==VIS_PHASE+1)v=offsets[e->selected];
-  else if(id<VIS_POSITION)v=selected->values[e->step][id-VIS_CUSTOM+1]>=0;
+  else if(id<VIS_POSITION){int f=id-VIS_CUSTOM+1,x=selected->values[e->step][f];v=x>=0&&!(f==1&&x>=127);} /* 1.5.1 : l'accent se voit dans la grille, pas au point VELOCITY */
   else if(id==VIS_POSITION)v=e->step<selected->f[0]?(e->step+offsets[e->selected])%selected->f[0]+1:e->step+1;
-  else if(id<VIS_FLASH){int line=(id-VIS_TRACK)/32,j=(id-VIS_TRACK)%32;Lane *l=&e->lane[line];int source=j<l->f[0]?(j-offsets[line]+l->f[0])%l->f[0]:j;v=j>=l->f[0]?8:effective_hit(l,source)+(e->playing&&e->head[line]==j?2:0)+(personalized(l,source)?4:0);}
+  else if(id<VIS_FLASH){int line=(id-VIS_TRACK)/32,j=(id-VIS_TRACK)%32;Lane *l=&e->lane[line];int source=j<l->f[0]?(j-offsets[line]+l->f[0])%l->f[0]:j;v=j>=l->f[0]?20:step_kind(l,source)+(e->playing&&e->head[line]==j?5:0)+(step_custom_shown(l,source)?10:0);}
   else if(id<VIS_MOD)v=flash_current(e,id-VIS_FLASH);
   else {int m=id-VIS_MOD;if(m>=LANES+5&&m!=LANES+5+31&&m!=LANES+5+63){e->visual_dirty[id]=0;continue;}v=mod_visual(e,m);}
   if(!e->visual_ready||e->visual_last[id]!=v){e->visual_last[id]=v;e->visual_dirty[id]=1;}
@@ -504,7 +525,8 @@ static void song_pos(void *inst,double ppq,double bpm,int playing,int frames){
  mod_advance(e,frames,bpm);
  if(e->panic)panic_owned(e);
  for(int i=0;i<LANES;i++)if((e->release_pending&(1u<<i))||(e->active_note[i]>=0&&!audible(e,i)))release(e,i);
- if(!playing||!isfinite(ppq)||ppq<0||ppq>1e9||!isfinite(bpm)||bpm<=0||bpm>1000||frames<=0){count_in_reset(&e->count_in);if(e->playing)panic_owned(e);clear_playhead(e);visual_snapshot(e,0,1);return;}
+ if(!playing)e->bank_end=0;
+ if(!playing||!isfinite(ppq)||ppq<0||ppq>1e9||!isfinite(bpm)||bpm<=0||bpm>1000||frames<=0){count_in_reset(&e->count_in);if(e->playing)panic_owned(e);clear_playhead(e);bank_blink(e,0);visual_snapshot(e,0,1);return;}
  double block=(double)frames/e->sample_rate*bpm/60.;
  if(!count_in_allow(&e->count_in,e->count_in_mode,playing,e->host_recording,ppq,block)){if(e->playing)panic_owned(e);clear_playhead(e);visual_snapshot(e,frames,0);return;}
  if(!isfinite(block)||block>4||!e->seq||!e->queue_status||snd_seq_get_queue_status(e->seq,e->queue,e->queue_status)<0){if(e->seq)midi_problem(e);panic_owned(e);clear_playhead(e);visual_snapshot(e,0,1);return;}
@@ -527,7 +549,7 @@ static void song_pos(void *inst,double ppq,double bpm,int playing,int frames){
  /* A forward discontinuity larger than four blocks is a seek. Small gaps
     belong to the next covered interval instead of silently losing its hits. */
  int jump=e->valid&&(backwards||fabs(gap)>fmax(.25,block*4.));
- if(jump){panic_owned(e);e->valid=0;for(int i=0;i<LANES;i++)e->reset_at[i]=-1;}
+ if(jump){e->bank_end=0;panic_owned(e);e->valid=0;for(int i=0;i<LANES;i++)e->reset_at[i]=-1;}
  for(int i=0;i<LANES;i++)if(!(e->release_pending&(1u<<i))&&e->active_note[i]>=0&&e->active_off[i]<=e->queue_now)e->active_note[i]=-1;
  /* Start/seek reanchors to host time; an ordinary loop keeps lane time. */
  if(!e->valid)e->lane_beat_offset=0;
@@ -551,6 +573,12 @@ static void song_pos(void *inst,double ppq,double bpm,int playing,int frames){
  for(int segments=0;remaining>1e-10&&segments<64;segments++){
   double duration=remaining;
   if(in_cycle)duration=fmin(duration,e->cycle_b-pos);
+  if(e->bank_used){
+   double now=music_start+elapsed;
+   if(e->bank_end<=0)e->bank_end=now+bank_duration(e);
+   if(now>=e->bank_end-1e-8)bank_boundary(e,now,base+elapsed*60./bpm);
+   duration=fmin(duration,e->bank_end-now);
+  }
   if(duration<=1e-10){e->lane_beat_offset+=e->cycle_b-e->cycle_a;pos=e->cycle_a;continue;}
   e->mod_span_offset=elapsed*60./bpm;
   /* A host loop is not a note boundary: preserve gate tails and ratchet latches. */
@@ -564,7 +592,7 @@ static void song_pos(void *inst,double ppq,double bpm,int playing,int frames){
  int moved=0;
  for(int i=0;i<LANES;i++){double k=floor((music_start+1e-7)/lane_beats(&e->lane[i]));e->display_tick[i]=k;long h=visit_index(&e->lane[i],k);if(e->head[i]!=h){moved=1;e->head[i]=h;}}
  if(moved||!e->playing)e->revision++;
- int starting=!e->playing;e->playing=1;e->valid=1;
+ int starting=!e->playing;e->playing=1;e->valid=1;bank_blink(e,music_start);
  visual_snapshot(e,frames,starting);
 }
 static void render(void *inst,int16_t *out,int frames){(void)inst;if(out&&frames>0)memset(out,0,(size_t)frames*4);}
