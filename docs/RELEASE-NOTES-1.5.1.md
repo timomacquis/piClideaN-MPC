@@ -12,6 +12,18 @@ A 16-track Euclidean and step sequencer for Akai Force and MPC, featuring Patter
 - VERSION A/B, PLAYHEAD and AUTO ROT are now on the PATTERN page; 1/2 and x2 were removed from the screen.
 - Updated English and French manuals with Akai Force screenshots.
 
+## Screenshots
+
+Real Akai Force screenshots.
+
+![PATTERN: accents and rolls](https://github.com/timomacquis/piClideaN-MPC/raw/v1.5.1/docs/images/1.5.1/accent.png)
+
+![PATTERN in SELECT: settings of one step](https://github.com/timomacquis/piClideaN-MPC/raw/v1.5.1/docs/images/1.5.1/select.png)
+
+![01–08: eight lanes and the lane groove](https://github.com/timomacquis/piClideaN-MPC/raw/v1.5.1/docs/images/1.5.1/lignes-autorot.png)
+
+![BANK: patterns A–L, SWING and FILL RATE shown as MIXED](https://github.com/timomacquis/piClideaN-MPC/raw/v1.5.1/docs/images/1.5.1/bank.png)
+
 ## Compatibility
 
 UID and the order of the 4 096 published parameters are unchanged. The SDK ZIP includes ARMv7 (Gen1) and ARM64 (Gen2). Gen1 was installed and tried on Akai Force. Gen2 was compiled and checked on PC; hardware validation remains pending. No comparative RAM or CPU measurement is claimed.

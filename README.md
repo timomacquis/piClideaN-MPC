@@ -1,96 +1,65 @@
 # πClideaN
 
-**Version 1.5.1 · [Version 1.4.3](https://github.com/timomacquis/piClideaN-MPC/releases/tag/v1.4.3)
+**Version 1.5.1 ·** Sixteen-lane Euclidean and step MIDI sequencer for Akai Force and MPC · [Release notes](docs/RELEASE-NOTES-1.5.1.md)
+
+![PATTERN in TRIG: lane A01, its expression and Euclidean settings](docs/images/1.5.1/trig.png)
 
 ## Features
 
-- Light touch interface with compact selection panels.
-
-
-- Per-line rhythmic A/B variants, COPY A → B and guided ALTER.
-- Separate VAR and two-stage RAND controls, with no long press.
-- Compact, attributed rhythmic preferences derived offline from Groove MIDI Dataset.
-- Native presets, Patternarium pattern import and contextual physical Q-Links.
-
-
-- Scale and mode assignment across sixteen lanes, with a selectable root and register.
-- RAND, ALTER and RDM 8 cap generated trigger density at 75%. RDM 8 coordinates lanes 01–08 and preserves notes and MUTE states; 09–16 stay untouched.
-- Native choice panels for modulation settings, scales and playback direction.
-
-
-- Four independent modulation slots, each with two LFOs and a bipolar MIX control.
-- Eleven waveform/generator choices, with cross-LFO rate, depth and offset modulation.
-- Cached background waveform previews and streamlined track graphics.
-- Static four-bar waveform previews, configurable destinations and threshold-based Note On.
-- One CONFIG page for all sixteen MIDI notes and GATE / HOLD modes.
-
-- Sixteen lanes with 1–32 steps each.
-- Euclidean Steps, Hits and Rotate controls, with seven rhythmic divisions, including triplets.
-- Selective randomization of lane parameters with a two-stage RAND control.
-- Per-lane velocity, probability, velocity humanization and gate length.
-- Per-step velocity, probability, GATE, ratchet and ratchet decay, with full purple lock indicators.
-- Forward, reverse, two pendulum modes and shuffled traversal.
-- Automatic pattern rotation at a configurable cycle interval.
-- Per-lane GATE / HOLD for short hits and sustained notes.
-- Touch selection, note drawing, contextual erase, mute and solo.
-- Rounded controls and inset circular status indicators across the plugin pages.
-- Read-only LINE references in EDIT, with per-step controls kept active.
-- Dimmed lane selectors for explicitly muted lanes, preserving selection and activity feedback.
-- Azure activity pulses on all sixteen lane buttons during playback.
-- Eight contextual Q-Link controls and native project state storage.
-- Independent MIDI client, output port and scheduling queue for each instance.
+- **“Façade” interface**: large knobs on raised plates, lane pads in their own colours, MOD graphs computed by the engine.
+- Sixteen lanes with 1–32 steps each, independent length, division and groove: polymeters that drift and meet again.
+- Euclidean LENGTH, HITS and ROTATE, with seven divisions including triplets (1/32 to 1/2).
+- **Step tools TRIG, ACCENT, FILL and SELECT**: draw hits, accents (velocity 127) and FILL rolls by hand; they show on PATTERN and on the lane pages.
+- SELECT edits one step: STEP, VELOCITY, PROBABILITY and GATE, an orange dot for its own settings, CLEAR STEP.
+- **SWING and FILL RATE on two levels**: for the whole pattern on BANK (MIXED when lanes differ), or per lane in the GROOVE block of the lane pages.
+- BANK: twelve patterns A–L with chaining, the next pattern blinking, COPY / PASTE / CLEAR, MASTER velocity.
+- Patternarium import (`.mtpreset`): patterns A–L with accents, FILL rolls, swing and triplets; 150 factory presets.
+- Per-lane velocity, probability, humanize and gate; GATE / HOLD per lane.
+- Selective two-stage RAND, per-lane A/B versions with guided ALTER, and RDM 8 for lanes 01–08 together.
+- Four modulation slots, each with two LFOs, eleven shapes, cross-LFO modulation, MIX, and destinations including FILL RATE and threshold-based Note On.
+- Forward, reverse, two pendulum modes and shuffled playhead; automatic rotation that carries accents, rolls and step settings along.
+- Scales and modes across the sixteen lanes, with a selectable root and register.
+- Contextual Q-Links on every page, native presets and project state storage.
 
 The plugin generates MIDI only. Use a separate target instrument or sample track to produce sound.
 
 ## Screenshots
 
-### BANK
+Real Akai Force screenshots, version 1.5.1.
 
-![BANK](docs/images/Remote%20Screen%202026-12-07%2018.31.22.png)
+### BANK — twelve patterns, chains, pattern swing and fill rate
+
+![BANK](docs/images/1.5.1/bank.png)
+
+### PATTERN — accents and rolls
+
+![PATTERN in ACCENT](docs/images/1.5.1/accent.png)
+
+### PATTERN — SELECT, settings of one step
+
+![PATTERN in SELECT](docs/images/1.5.1/select.png)
+
+### 01–08 — eight lanes, playhead, rotation and lane groove
+
+![01–08](docs/images/1.5.1/lignes-autorot.png)
+
+### MOD — two LFOs per slot
+
+![MOD](docs/images/1.5.1/mod.png)
+
+### CONFIG — MIDI notes, GATE / HOLD and scales
+
+![CONFIG](docs/images/1.5.1/config-gamme.png)
 
 ### Patternarium import
 
-![Patternarium import](docs/images/Remote%20Screen%202026-12-07%2018.31.48.png)
+![IMPORT KIT](docs/images/1.5.1/import.png)
 
-### PATTERN LINE
+### Selection panels
 
-![PATTERN LINE](docs/images/Remote%20Screen%202026-12-07%2018.32.36.png)
+![Scales](docs/images/1.5.1/panneau-gamme.png)
 
-### Selective RAND
-
-![Selective RAND](docs/images/Remote%20Screen%202026-12-07%2018.33.24.png)
-
-### PATTERN EDIT
-
-![PATTERN EDIT](docs/images/Remote%20Screen%202026-12-07%2018.34.31.png)
-
-### MOD
-
-![MOD](docs/images/Remote%20Screen%202026-12-07%2018.36.54.png)
-
-### Modulation destination
-
-![Modulation destination](docs/images/Remote%20Screen%202026-12-07%2018.37.04.png)
-
-### Waveform selection
-
-![Waveform selection](docs/images/Remote%20Screen%202026-12-07%2018.37.16.png)
-
-### 01–08
-
-![01–08](docs/images/Remote%20Screen%202026-12-07%2018.38.34.png)
-
-### Playback direction
-
-![Playback direction](docs/images/Remote%20Screen%202026-12-07%2018.38.41.png)
-
-### CONFIG
-
-![CONFIG](docs/images/Remote%20Screen%202026-12-07%2018.38.56.png)
-
-### Scale selection
-
-![Scale selection](docs/images/Remote%20Screen%202026-12-07%2018.39.30.png)
+![Playhead](docs/images/1.5.1/panneau-playhead.png)
 
 ## Download and setup
 
@@ -105,10 +74,9 @@ Unzip, copy the folder **`Timo - VST - πClideaN`** into **`VST2 Plugins`** at t
 ## Documentation
 
 - [User manual (EN)](docs/USER-MANUAL.md) · [Mode d'emploi (FR)](docs/MODE-EMPLOI.md)
-- English illustrated manual · [PDF](docs/piClideaN-1.4.3-User-manual-EN.pdf) · [Offline HTML](docs/USER-MANUAL.html)
-- [Manuel HTML autonome (FR)](docs/MODE-EMPLOI.html)
+- Illustrated manuals 1.5.1: [PDF (EN)](docs/manuals/1.5.1/piClideaN-1.5.1-User-manual-EN.pdf) · [PDF (FR)](docs/manuals/1.5.1/piClideaN-1.5.1-Mode-emploi-FR.pdf) · [HTML (EN)](docs/manuals/1.5.1/piClideaN-1.5.1-User-manual-EN.html) · [HTML (FR)](docs/manuals/1.5.1/piClideaN-1.5.1-Mode-emploi-FR.html)
 - For either HTML manual, use **Download raw file**, then open the downloaded file in your browser.
-- [Release notes 1.4.3](docs/RELEASE-NOTES-1.4.3.md)
+- [Release notes 1.5.1](docs/RELEASE-NOTES-1.5.1.md)
 - [MIDI engine](docs/ENGINE.md)
 - [Implementation](docs/IMPLEMENTATION.md)
 - [Build from source](docs/BUILD.md) · [Release procedure](docs/RELEASING.md)
@@ -118,6 +86,7 @@ Unzip, copy the folder **`Timo - VST - πClideaN`** into **`VST2 Plugins`** at t
 
 ```text
 src/                MIDI engine
+src/skin/           Interface images (built by scripts/facade_assets.py)
 scripts/            Parameter, skin, build and package tools
 docs/               User and developer documentation
 reference/          Skin schema, note map and font inputs
